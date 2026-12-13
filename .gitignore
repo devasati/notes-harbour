@@ -1,0 +1,42 @@
+# --- secrets and local config (never commit) ---
+.env
+.env.*
+!.env.example
+infra/jenkins/secrets/*
+!infra/jenkins/secrets/README.txt
+*.pem
+*.key
+*.p12
+*.pfx
+
+# --- Node / pnpm ---
+node_modules/
+.pnpm-store/
+dist/
+build/
+coverage/
+*.log
+.vite/
+
+# --- Python ---
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- Rust / Tauri ---
+target/
+src-tauri/gen/
+
+# --- reports from CI runs ---
+reports/
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp

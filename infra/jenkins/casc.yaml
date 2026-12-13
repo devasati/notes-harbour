@@ -1,0 +1,66 @@
+# Jenkins Configuration as Code (ADR-0007). Secrets are read from files mounted by docker-compose
+# (infra/jenkins/secrets/, git-ignored) — never written here.
+jenkins:
+  systemMessage: 'Notes Harbour CI — configured as code (infra/jenkins/casc.yaml). Manual changes are overwritten on restart.'
+  numExecutors: 0 # nothing builds on the controller; builds run on the Windows agent
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: '${readFile:/run/secrets/admin-password}'
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  nodes:
+    - permanent:
+        name: windows-pc
+        labelString: windows
+        numExecutors: 1
+        remoteFS: 'C:\jenkins-agent'
+        launcher:
+          inbound:
+            webSocket: true
+        retentionStrategy: always
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: github-token
+              description: Fine-grained read-only GitHub token for the notes-harbour repo
+              username: x-access-token
+              password: '${readFile:/run/secrets/github-token}'
+
+unclassified:
+  location:
+    url: 'http://localhost:8099/'
+
+jobs:
+  - script: >
+      pipelineJob('notes-harbour') {
+        description('Notes Harbour pipeline: Jenkinsfile in the repository root.')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('${GITHUB_REPO_URL}')
+                  credentials('github-token')
+                }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM { scmpoll_spec('H/5 * * * *') }
+            }
+          }
+        }
+      }

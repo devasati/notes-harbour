@@ -1,0 +1,27 @@
+# Jenkins controller on the owner's PC (ADR-0007). Start: see docs/runbooks/jenkins.md.
+name: notes-harbour-jenkins
+
+services:
+  jenkins:
+    build: .
+    image: notes-harbour/jenkins:local
+    container_name: notes-harbour-jenkins
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8099:8080' # web UI and agent WebSocket, only reachable from this PC
+    environment:
+      GITHUB_REPO_URL: ${GITHUB_REPO_URL:?set GITHUB_REPO_URL in infra/jenkins/.env}
+    secrets:
+      - admin-password
+      - github-token
+    volumes:
+      - jenkins_home:/var/jenkins_home
+
+secrets:
+  admin-password:
+    file: ./secrets/admin-password
+  github-token:
+    file: ./secrets/github-token
+
+volumes:
+  jenkins_home:

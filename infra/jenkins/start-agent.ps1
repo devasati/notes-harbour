@@ -18,7 +18,10 @@ $headers = @{ Authorization = $auth }
 $jar = Join-Path $work 'agent.jar'
 Invoke-WebRequest -UseBasicParsing -Uri "$jenkins/jnlpJars/agent.jar" -OutFile $jar
 
-[xml]$jnlp = (Invoke-WebRequest -UseBasicParsing -Headers $headers -Uri "$jenkins/computer/windows-pc/jenkins-agent.jnlp").Content
+# Jenkins serves this as application/x-java-jnlp-file, which Windows PowerShell 5.1 returns as bytes: decode first.
+$resp = Invoke-WebRequest -UseBasicParsing -Headers $headers -Uri "$jenkins/computer/windows-pc/jenkins-agent.jnlp"
+$raw = if ($resp.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($resp.Content) } else { $resp.Content }
+[xml]$jnlp = $raw
 $secret = $jnlp.jnlp.'application-desc'.argument[0]
 if (-not $secret) { throw 'Could not read the agent secret from Jenkins.' }
 

@@ -2,6 +2,8 @@
 
 Design: ADR-0007. Configuration lives in `infra/jenkins/` (Dockerfile, `plugins.txt`, `casc.yaml`, `docker-compose.yml`). Manual changes in the Jenkins UI are overwritten on restart — change the files instead.
 
+**Status (2026-12-14):** running on the owner's PC; agent `windows-pc` connected; build #1 of `notes-harbour` finished with SUCCESS. **Planned improvement:** run the agent as a Windows service so no window has to stay open (to be planned when builds become frequent).
+
 | Item                  | Value                                                                                              |
 | --------------------- | -------------------------------------------------------------------------------------------------- |
 | Web UI                | http://localhost:8099 (only reachable from this PC)                                                |

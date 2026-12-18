@@ -21,7 +21,16 @@ pipeline {
 
     stage('Install') {
       steps {
-        bat 'pnpm install --frozen-lockfile'
+        script {
+          // Self-healing install: if node_modules is damaged (e.g. half-deleted, build #5), pnpm can report
+          // "Already up to date" and then fail on a missing file. Then remove the folders and install once more.
+          int status = bat(returnStatus: true, script: 'pnpm install --frozen-lockfile')
+          if (status != 0) {
+            echo 'node_modules looked damaged - removing it and installing again.'
+            bat 'for %%d in (node_modules apps\\website\\node_modules packages\\shared\\node_modules) do if exist %%d rmdir /s /q %%d'
+            bat 'pnpm install --frozen-lockfile'
+          }
+        }
       }
     }
 
@@ -129,8 +138,8 @@ pipeline {
     always {
       archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
     }
-    cleanup {
-      cleanWs(deleteDirs: true, notFailBuild: true, patterns: [[pattern: 'node_modules/**', type: 'INCLUDE']])
-    }
+    // No workspace clean-up on purpose: deleting node_modules on Windows can fail halfway (locked or long-path
+    // files) and leave a broken install (build #5). Keeping it is safe — `pnpm install --frozen-lockfile` keeps
+    // it exactly in step with the lockfile — and makes builds faster.
   }
 }

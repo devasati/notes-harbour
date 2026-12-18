@@ -1,0 +1,105 @@
+/*
+ * The sign-in card: a solid surface with a fine border and a soft green shadow instead of black —
+ * a wide soft glow + a closer layer.
+ */
+.card {
+  position: relative;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow:
+    0 28px 60px -18px rgb(var(--glow-moss-rgb) / 0.8),
+    0 8px 20px -8px rgb(var(--glow-moss-rgb) / 0.5);
+  width: 100%;
+  max-width: 24rem;
+  padding: clamp(1.75rem, 1.5rem + 1.5vw, 2.5rem) clamp(1.25rem, 1rem + 1.5vw, 2rem)
+    clamp(1.5rem, 1.25rem + 1.5vw, 2rem);
+  animation: card-in 600ms var(--ease-out) both;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+}
+
+.title {
+  position: relative;
+  margin-bottom: var(--space-3);
+  padding-right: 3rem; /* keep the heading clear of the ribbon */
+  font-size: clamp(1.45rem, 1.3rem + 0.6vw, 1.75rem);
+  letter-spacing: -0.03em;
+}
+/* short olive accent line under the heading */
+.title::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-top: var(--space-3);
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--color-accent), color-mix(in srgb, var(--color-accent) 30%, transparent));
+}
+.lead {
+  margin-bottom: var(--space-4);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Remember me (left) · Forgot password? (right) */
+.optionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: calc(-1 * var(--space-2));
+}
+
+/* Sign in button: a soft light sweep crosses it on hover (one CSS gradient moving — very cheap). */
+.submit {
+  position: relative;
+  margin-top: var(--space-2);
+  overflow: hidden;
+}
+.submit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgb(var(--highlight-rgb) / 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 700ms var(--ease-out);
+}
+.submit:hover::after {
+  transform: translateX(120%);
+}
+
+/* Link text: active links and inactive ("coming later") ones share this look. */
+.link {
+  color: var(--color-accent-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  text-underline-offset: 0.2em;
+}
+span.link {
+  cursor: default;
+}
+a.link:hover {
+  text-decoration-color: currentColor;
+}
+
+.switch {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}

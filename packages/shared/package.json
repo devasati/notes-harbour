@@ -1,0 +1,26 @@
+{
+  "name": "@notes-harbour/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared by the website and the desktop app: site settings, plans and prices, design tokens and base styles.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./site.config": "./src/site.config.ts",
+    "./plans": "./src/plans.ts",
+    "./styles/tokens.css": "./src/styles/tokens.css",
+    "./styles/fonts.css": "./src/styles/fonts.css",
+    "./styles/base.css": "./src/styles/base.css"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/shantell-sans": "^5.3.1"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,136 @@
+/*
+ * Colour classes for the SVG illustrations.
+ *
+ * Why classes instead of fill="var(--x)": CSS variables are only guaranteed to work in CSS, not in SVG
+ * attributes. These classes paint shapes with the design tokens, so every drawing follows light/dark mode.
+ * Naming: f* = fill, s* = stroke (outline). Draw colours (blue, green…) are the app's board palette.
+ */
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* fills */
+.fBg {
+  fill: var(--color-bg);
+}
+.fSurface {
+  fill: var(--color-surface);
+}
+.fRaised {
+  fill: var(--color-raised);
+}
+.fTint {
+  fill: var(--color-tint);
+}
+.fPrimary {
+  fill: var(--color-primary);
+}
+.fText {
+  fill: var(--color-text);
+}
+.fMuted {
+  fill: var(--color-muted);
+}
+.fFaint {
+  fill: var(--color-muted);
+  opacity: 0.35;
+}
+.fBorder {
+  fill: var(--color-border);
+}
+.fAccent {
+  fill: var(--color-accent);
+}
+.fAccentSoft {
+  fill: var(--color-accent);
+  opacity: 0.22;
+}
+.fSage {
+  fill: var(--color-sage);
+}
+.fOnPrimary {
+  fill: var(--color-on-primary);
+}
+.fYellowSoft {
+  fill: var(--draw-yellow);
+  opacity: 0.3;
+}
+.fBlue {
+  fill: var(--draw-blue);
+}
+.fGreen {
+  fill: var(--draw-green);
+}
+.fRed {
+  fill: var(--draw-red);
+}
+.fYellow {
+  fill: var(--draw-yellow);
+}
+.fViolet {
+  fill: var(--draw-violet);
+}
+.fOrange {
+  fill: var(--draw-orange);
+}
+.fNone {
+  fill: none;
+}
+
+/* strokes */
+.sBorder {
+  stroke: var(--color-border);
+}
+.sStrong {
+  stroke: var(--color-border-strong);
+}
+.sInk {
+  stroke: var(--draw-ink);
+}
+.sMuted {
+  stroke: var(--color-muted);
+}
+.sPrimary {
+  stroke: var(--color-primary);
+}
+.sAccent {
+  stroke: var(--color-accent);
+}
+.sBlue {
+  stroke: var(--draw-blue);
+}
+.sGreen {
+  stroke: var(--draw-green);
+}
+.sRed {
+  stroke: var(--draw-red);
+}
+.sOrange {
+  stroke: var(--draw-orange);
+}
+.sViolet {
+  stroke: var(--draw-violet);
+}
+.sSky {
+  stroke: var(--draw-sky);
+}
+.sPink {
+  stroke: var(--draw-pink);
+}
+.sOnPrimary {
+  stroke: var(--color-on-primary);
+}
+
+/* text inside drawings */
+.tSans {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+.tHand {
+  font-family: var(--font-hand);
+}
+.tMono {
+  font-family: var(--font-mono);
+}

@@ -1,0 +1,126 @@
+/*
+ * Site-wide styles that aren't tied to one component.
+ * Component styles live next to each component in *.module.css files.
+ * Colours, sizes and timings come from the design tokens (packages/shared/src/styles/tokens.css) only.
+ *
+ * Screen sizes used across the site (mobile-first, so styles grow upward):
+ *   phone   < 600px   ·   tablet 600–1023px   ·   laptop 1024–1439px   ·   desktop 1440px+
+ *   Very large screens: content stops at --content-width and stays centred.
+ */
+
+html {
+  /* Base text size 15px instead of the browser's 16px (93.75%). Every size, gap and spacing in the site is in
+     rem, so this one line scales the whole site down ~6% — a percentage also respects the visitor's own
+     browser font-size setting. */
+  font-size: 93.75%;
+  /* Smooth scrolling for the header's section links; the offset keeps headings clear of the sticky header. */
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.75rem;
+  /* Scrollbar (Firefox + modern Edge/Chrome): slim, brand-coloured thumb on the page background. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* ---------- Scrollbar ----------
+ * Colours per theme; the thumb darkens on hover so it's easy to find and grab. */
+:root {
+  --scrollbar-track: var(--color-bg);
+  --scrollbar-thumb: color-mix(in srgb, var(--color-primary) 55%, var(--color-bg));
+  --scrollbar-thumb-hover: var(--color-primary);
+}
+/* Older Edge/Chrome and Safari use these pseudo-elements instead of scrollbar-color. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  border: 2px solid var(--scrollbar-track); /* the border makes the thumb look slimmer and floating */
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+body {
+  overflow-x: hidden; /* decorative glows may extend past the edge; never allow sideways scrolling */
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-sage);
+  color: var(--brand-deep); /* dark text on sage reads well in both themes */
+}
+
+main:focus {
+  outline: none; /* main receives focus from the skip link; it doesn't need a visible ring */
+}
+
+/* Skip link: hidden above the page until a keyboard user tabs to it. */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -4rem;
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+/* Page sections: generous vertical rhythm that scales with the screen. */
+.section {
+  position: relative;
+  padding-block: clamp(3.25rem, 2.5rem + 3.5vw, 5.5rem);
+}
+.section--tint {
+  background: var(--color-tint);
+}
+
+/* ---------- Reveal-on-scroll (see components/ui/Reveal) ----------
+ * Elements start slightly lower and transparent, then ease in once seen.
+ * Only opacity and transform change, which the graphics card animates cheaply. */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    transform var(--duration-slow) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal[data-visible='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Without JavaScript nothing would ever become visible, so the bootstrap script marks the page as "js". */
+html:not(.js) .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* People who ask their system for less motion get no animations at all. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

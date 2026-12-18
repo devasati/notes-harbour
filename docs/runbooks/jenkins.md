@@ -4,13 +4,19 @@ Design: ADR-0007. Configuration lives in `infra/jenkins/` (Dockerfile, `plugins.
 
 **Status (2026-12-14):** running on the owner's PC; agent `windows-pc` connected; build #1 of `notes-harbour` finished with SUCCESS. **Planned improvement:** run the agent as a Windows service so no window has to stay open (to be planned when builds become frequent).
 
-| Item                  | Value                                                                                              |
-| --------------------- | -------------------------------------------------------------------------------------------------- |
-| Web UI                | http://localhost:8099 (only reachable from this PC)                                                |
-| Login                 | user `admin`, password in `infra/jenkins/secrets/admin-password`                                   |
-| Agent                 | `windows-pc` (label `windows`), work folder `C:\jenkins-agent`                                     |
-| Pipeline job          | `notes-harbour` → `Jenkinsfile` on `main`, polls GitHub every 5 minutes                            |
-| Secrets (git-ignored) | `infra/jenkins/secrets/admin-password`, `infra/jenkins/secrets/github-token`, `infra/jenkins/.env` |
+| Item                  | Value                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web UI                | http://localhost:8099 (only reachable from this PC)                                                                                               |
+| Login                 | user `admin`, password in `infra/jenkins/secrets/admin-password`                                                                                  |
+| Agent                 | `windows-pc` (label `windows`), work folder `C:\jenkins-agent`                                                                                    |
+| Pipeline job          | `notes-harbour` → `Jenkinsfile` on `main`, polls GitHub every 5 minutes                                                                           |
+| Secrets (git-ignored) | `infra/jenkins/secrets/admin-password`, `github-token`, `cloudflare-api-token`, `cloudflare-account-id`, and `infra/jenkins/.env`                 |
+| Pipeline stages       | Tools → Install → Quality checks → Tests → Security → **Website: typecheck → Website: build → Website: browser tests → Deploy: staging** (Step 4) |
+
+**Website stages (Step 4):**
+
+- **Browser tests** run on this PC's Microsoft Edge, and Jenkins shows their report (the JUnit plugin). They are slow when the PC is busy: the pipeline timeout is 60 minutes.
+- **Deploy: staging** runs only for `main`, and only when the Cloudflare secret files are filled in; otherwise it's skipped and the build stays green. Setup: [website-deploy.md](website-deploy.md).
 
 ## 1. One-time setup
 

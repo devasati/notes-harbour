@@ -1,0 +1,217 @@
+/* Notes Harbour design tokens — the single source for colours, type, spacing and motion (docs/design/design-system.md,
+   ADR-0004, ADR-0011). Light is the default; dark applies with data-theme="dark", or with the system setting when the
+   user hasn't chosen (no data-theme attribute). Components use these variables only — never raw colour values. */
+
+:root {
+  color-scheme: light;
+
+  /* colour — light (owner review round 2, 2026-12-14).
+     Eye comfort: warm parchment backgrounds instead of near-white (less glare), dark brown text instead of
+     near-black (text contrast ~10–13:1: easy to read, not harsh). All pairs checked against WCAG AA. */
+  --color-bg: #eae0c2;
+  --color-surface: #f3ebd3;
+  --color-raised: #e0d4ae;
+  --color-tint: #d7d4ac; /* sage-tinted panels and section bands */
+  --color-text: #2a2019;
+  --color-muted: #45392e;
+  --color-primary: #4a3729;
+  --color-on-primary: #f3ebd3;
+  --color-accent: #8d9059;
+  --color-accent-text: #454a1f;
+  --color-sage: #c5c598;
+  --color-border: #bdb088;
+  --color-border-strong: #736850;
+  --color-focus: #4a3729;
+  --color-success: #2f6b3a;
+  --color-warning: #8a5a00;
+  --color-error: #a8322d;
+  --color-info: #2f5d8a;
+  --shadow-sm: 0 1px 2px rgb(35 26 20 / 0.12), 0 2px 4px rgb(35 26 20 / 0.08);
+  --shadow-md: 0 12px 32px -8px rgb(35 26 20 / 0.26), 0 3px 8px rgb(35 26 20 / 0.09);
+  --shadow-lg: 0 32px 64px -20px rgb(35 26 20 / 0.42), 0 10px 24px -8px rgb(35 26 20 / 0.16);
+  /* soft background glows (hero, Pro card) — olive, deeper sage-olive and brown, strong enough to read on parchment */
+  --glow-1: rgb(141 144 89 / 0.6);
+  --glow-2: rgb(164 162 108 / 0.7);
+  --glow-3: rgb(101 77 62 / 0.32);
+
+  /* fixed brand colours — the SAME in light and dark. For brand panels that stay deep brown in both themes
+     (sign-in brand panel, download panel). ADR-0004 palette, with the brown deepened for text contrast. */
+  --brand-deep: #3b2c22;
+  --brand-cream: #f5eecd;
+  --brand-cream-muted: #d9cfb3;
+  --brand-sage: #c5c598;
+  --brand-olive: #8d9059;
+  /* The same brand colours as RGB channels, for see-through versions written by name:
+     rgb(var(--brand-cream-rgb) / 0.12) = brand cream at 12% opacity. */
+  --brand-deep-rgb: 59 44 34;
+  --brand-cream-rgb: 245 238 205;
+  --brand-sage-rgb: 197 197 152;
+  --brand-olive-rgb: 141 144 89;
+
+  /* Neutral helpers (RGB channels): shade = black for shadows, highlight = white for glass sheen/shine. */
+  --shade-rgb: 0 0 0;
+  --highlight-rgb: 255 255 255;
+
+  /* Greener cousins of the brand olive/sage for background glows (sign-in page). Brand olive itself is too
+     grey: blended into cream it turns khaki-grey and reads as a dirty shadow; these stay visibly green. */
+  --glow-leaf: #84aa52;
+  --glow-moss: #6f9a48;
+  --glow-moss-rgb: 111 154 72;
+  --glow-fern: #9fc06a;
+
+  /* Lamp scene (Create account page): the warm night room and the brass reading lamp. Same in both themes. */
+  --room-dark: #120d0a; /* room with the lamp off */
+  --room-lit: #1e1611; /* room with the lamp on */
+  --lamp-light: #f2c879; /* the lamp's amber light; also the scene's button/link colour */
+  --lamp-light-rgb: 242 200 121;
+  --lamp-bright-rgb: 255 226 160; /* hottest part of the light (bulb, top of the beam) */
+  --lamp-warm-rgb: 242 180 90; /* outer, warmer part of the light */
+  --lamp-dust: #ffe3a3; /* floating dust specks */
+  --lamp-bulb: #fff6df;
+  --lamp-brass-light: #f0d58a; /* pull-knob highlight */
+  --lamp-brass: #8a6a38;
+  --lamp-brass-mid: #7a5c30;
+  --lamp-brass-dark: #5c4322;
+  --lamp-brass-deep: #3c2b16;
+  --lamp-brass-shine-rgb: 255 235 190; /* inner highlight on brass */
+  --lamp-knob-dark: #a8812c;
+  --lamp-iron: #2a1d10; /* darkest metal edges; also text on amber buttons */
+  --lamp-floor: #1a120a;
+  --lamp-cord: #8a7a62;
+
+  /* board drawing colours — light */
+  --draw-ink: #2e231c;
+  --draw-grey: #6b655c;
+  --draw-violet: #6a4bc4;
+  --draw-blue: #2d62c8;
+  --draw-sky: #1a7aa3;
+  --draw-green: #2e7d4e;
+  --draw-yellow: #856400; /* darker so it stays visible on the sand backgrounds */
+  --draw-orange: #b85a14;
+  --draw-red: #b3352f;
+  --draw-pink: #b0436f;
+
+  /* typography */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hand: 'Shantell Sans', 'Comic Sans MS', cursive;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, 'SFMono-Regular', monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: clamp(2.25rem, 5vw, 3.5rem);
+  --text-display: clamp(2.3rem, 1.5rem + 3.2vw, 3.9rem); /* hero headline: grows smoothly from phone to desktop */
+  --text-section: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem); /* section headings */
+  --leading-body: 1.65; /* a little extra line spacing for comfortable reading */
+  --leading-heading: 1.2;
+
+  /* spacing (4 px grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* shape and layout */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+  --content-width: 72rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+
+  /* motion */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 600ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* dark — explicit choice, OR any area marked data-theme-scope="dark" (an always-dark part of a page,
+   e.g. the lamp scene), so such areas reuse this palette instead of copying it. */
+:root[data-theme='dark'],
+[data-theme-scope='dark'] {
+  color-scheme: dark;
+  --color-bg: #1b1612;
+  --color-surface: #241d18;
+  --color-raised: #2e251f;
+  --color-tint: #2a2a1f;
+  --color-text: #f5eecd;
+  --color-muted: #c9bea4;
+  --color-primary: #c5c598;
+  --color-on-primary: #1b1612;
+  --color-accent: #8d9059;
+  --color-accent-text: #b7bb7e;
+  --color-sage: #c5c598;
+  --color-border: #3e342b;
+  --color-border-strong: #7a6e5e;
+  --color-focus: #c5c598;
+  --color-success: #8fc98c;
+  --color-warning: #e6b95e;
+  --color-error: #f08c86;
+  --color-info: #8db6e3;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 10px 30px -8px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  --glow-1: rgb(141 144 89 / 0.22);
+  --glow-2: rgb(101 77 62 / 0.4);
+  --glow-3: rgb(197 197 152 / 0.1);
+  --draw-ink: #f2ebd3;
+  --draw-grey: #a9a39a;
+  --draw-violet: #b39dfa;
+  --draw-blue: #7fa8f2;
+  --draw-sky: #6fc9ee;
+  --draw-green: #6fcb95;
+  --draw-yellow: #f2ce5c;
+  --draw-orange: #f4a866;
+  --draw-red: #f08880;
+  --draw-pink: #f39bc1;
+}
+
+/* dark — system setting, when the user hasn't chosen a theme */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-bg: #1b1612;
+    --color-surface: #241d18;
+    --color-raised: #2e251f;
+    --color-tint: #2a2a1f;
+    --color-text: #f5eecd;
+    --color-muted: #c9bea4;
+    --color-primary: #c5c598;
+    --color-on-primary: #1b1612;
+    --color-accent: #8d9059;
+    --color-accent-text: #b7bb7e;
+    --color-sage: #c5c598;
+    --color-border: #3e342b;
+    --color-border-strong: #7a6e5e;
+    --color-focus: #c5c598;
+    --color-success: #8fc98c;
+    --color-warning: #e6b95e;
+    --color-error: #f08c86;
+    --color-info: #8db6e3;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 10px 30px -8px rgb(0 0 0 / 0.55);
+    --shadow-lg: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+    --glow-1: rgb(141 144 89 / 0.22);
+    --glow-2: rgb(101 77 62 / 0.4);
+    --glow-3: rgb(197 197 152 / 0.1);
+    --draw-ink: #f2ebd3;
+    --draw-grey: #a9a39a;
+    --draw-violet: #b39dfa;
+    --draw-blue: #7fa8f2;
+    --draw-sky: #6fc9ee;
+    --draw-green: #6fcb95;
+    --draw-yellow: #f2ce5c;
+    --draw-orange: #f4a866;
+    --draw-red: #f08880;
+    --draw-pink: #f39bc1;
+  }
+}

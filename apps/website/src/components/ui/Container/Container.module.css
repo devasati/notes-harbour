@@ -1,0 +1,9 @@
+.container {
+  width: 100%;
+  max-width: calc(var(--content-width) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.narrow {
+  max-width: calc(48rem + 2 * var(--gutter));
+}

@@ -1,0 +1,202 @@
+/* phone/tablet: form only, centred · laptop+: brand panel (45%) + form (55%) side by side */
+.layout {
+  /* The glow greens (--glow-leaf/moss/fern) used below come from tokens.css. */
+  display: grid;
+  min-height: calc(100vh - 3.75rem); /* full screen below the header */
+  min-height: calc(100dvh - 3.75rem); /* dvh: correct height on phones with collapsing browser bars */
+}
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: 45fr 55fr;
+  }
+}
+
+/* ---------- brand panel ---------- */
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: none;
+  overflow: hidden;
+  padding: clamp(2rem, 1.75rem + 1.5vw, 3.25rem);
+  background:
+    radial-gradient(60% 50% at 0% 0%, rgb(var(--brand-olive-rgb) / 0.5), transparent 70%),
+    radial-gradient(50% 40% at 100% 60%, rgb(var(--brand-sage-rgb) / 0.18), transparent 70%), var(--brand-deep);
+  color: var(--brand-cream);
+}
+@media (min-width: 64rem) {
+  .panel {
+    display: flex;
+    flex-direction: column;
+  }
+}
+.texture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(var(--brand-cream-rgb) / 0.1) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(180deg, rgb(var(--shade-rgb)) 30%, transparent 85%);
+}
+
+/* Panel content eases in one item after another. */
+.panelInner > * {
+  animation: rise 600ms var(--ease-out) both;
+}
+.panelInner > :nth-child(2) {
+  animation-delay: 80ms;
+}
+.panelInner > :nth-child(3) {
+  animation-delay: 160ms;
+}
+.panelInner > :nth-child(4) {
+  animation-delay: 240ms;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Tagline (left) and the small ship (right) on one row; the ship sits well away from the text. */
+.taglineRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  max-width: 34rem;
+  margin-bottom: var(--space-3);
+}
+.tagline {
+  max-width: 19rem;
+  margin: 0;
+  font-size: clamp(1.65rem, 1.25rem + 1.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+/*
+ * The ship leans forward ~9° (heeling under sail, for an adventurous feel) and rocks around that tilt
+ * as if riding the waves. Transform only; off with reduced motion.
+ */
+.ship {
+  flex-shrink: 0;
+  width: 5.75rem;
+  height: auto;
+  margin-left: auto;
+  transform: rotate(-9deg);
+  transform-origin: 50% 85%;
+  animation: bob 4.5s ease-in-out infinite;
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-12deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-6deg);
+  }
+}
+.text {
+  max-width: 24rem;
+  margin-bottom: var(--space-4);
+  color: var(--brand-cream-muted);
+  font-size: var(--text-sm);
+}
+.highlights {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.highlights li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* Olive circle with a bold, dark tick — high contrast so the tick reads clearly. */
+.tick {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  background: var(--brand-olive);
+  color: var(--brand-deep);
+}
+
+/* App illustration tucked into the bottom-right, slightly tilted and cut off by the panel edge. */
+.art {
+  width: 108%;
+  max-width: 35rem;
+  margin-top: auto;
+  margin-bottom: calc(-1 * clamp(3.5rem, 2.75rem + 2.5vw, 5rem));
+  padding-top: var(--space-8);
+  transform: rotate(-4deg) translateX(8%);
+  border-radius: 18px;
+  filter: drop-shadow(0 30px 40px rgb(var(--shade-rgb) / 0.45));
+  animation: rise 800ms var(--ease-out) 200ms both;
+}
+
+/* ---------- form area ---------- */
+.formArea {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: start; /* card starts near the top instead of floating in the middle */
+  overflow: hidden;
+  padding: clamp(1.5rem, 1rem + 1.5vw, 2.5rem) var(--gutter) clamp(2.5rem, 2rem + 3vw, 4rem);
+  background: var(--color-bg);
+}
+
+/* Three blurred brand-colour circles that drift very slowly (transform only = cheap for the GPU). */
+.blobs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.blobs span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.blobs span:nth-child(1) {
+  top: 12%;
+  left: 18%;
+  width: 16rem;
+  height: 16rem;
+  background: var(--glow-leaf);
+  opacity: 0.75;
+}
+/* All three blobs are greens (fixed, same in both themes) — no brown or grey-olive, so nothing reads as a black shadow. */
+.blobs span:nth-child(2) {
+  bottom: 10%;
+  right: 14%;
+  width: 18rem;
+  height: 18rem;
+  background: var(--glow-moss);
+  opacity: 0.6;
+  animation-duration: 22s;
+  animation-delay: -6s;
+}
+.blobs span:nth-child(3) {
+  top: 45%;
+  left: 48%;
+  width: 12rem;
+  height: 12rem;
+  background: var(--glow-fern);
+  opacity: 0.7;
+  animation-duration: 15s;
+  animation-delay: -3s;
+}
+@keyframes drift {
+  to {
+    transform: translate(3rem, -2rem) scale(1.1);
+  }
+}

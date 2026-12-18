@@ -1,0 +1,108 @@
+/* Invisible 1px marker at the top of the page; see useScrolled() in Header.tsx. */
+.sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  /* A clean edge in both themes: a 1px border in the theme's border colour… */
+  border-bottom: 1px solid var(--color-border);
+  /* Frosted glass: a see-through background with the content blurred behind it. */
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  transition:
+    border-color var(--duration-normal) var(--ease-out),
+    box-shadow var(--duration-normal) var(--ease-out);
+}
+/* …and on top of it a brand-olive hairline that fades out at both ends, brightest in the middle. */
+.header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-accent) 50%, transparent);
+  opacity: 0.9;
+  pointer-events: none;
+}
+/* Once scrolled, a soft shadow lifts the bar off the content. */
+.scrolled {
+  box-shadow: 0 8px 24px -16px rgb(var(--shade-rgb) / 0.55);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 3.75rem;
+}
+
+/* Section links: hidden on phones/tablets (MobileMenu takes over), shown from 54rem (~864px) up. */
+.nav {
+  display: none;
+  margin-inline: auto;
+}
+.links {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+}
+.link {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+.link:hover {
+  color: var(--color-text);
+}
+.active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.active:hover {
+  color: var(--color-on-primary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+.signIn {
+  display: none;
+}
+
+@media (min-width: 54rem) {
+  .nav {
+    display: block;
+  }
+  .actions {
+    margin-left: 0;
+  }
+}
+@media (min-width: 64rem) {
+  .signIn {
+    display: inline-flex;
+  }
+}

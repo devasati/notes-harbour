@@ -1,0 +1,129 @@
+/*
+ * Shared "frosted glass" look for the account cards (Sign in, Create account).
+ *
+ * How the glass works: the card is semi-transparent and `backdrop-filter` blurs whatever is behind it
+ * (the coloured blobs or the lamp light), so it reads as frosted glass. A fine light border, a 1px sheen
+ * along the top edge and a soft inner highlight make the edges catch the light.
+ * Used by importing this module and adding the class, e.g. cx(glass.glassDark, styles.card).
+ */
+.glass {
+  position: relative;
+  border: 1px solid rgb(var(--highlight-rgb) / 0.35);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--color-surface) 58%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--highlight-rgb) / 0.45),
+    /* top inner highlight */ inset 0 0 0 1px rgb(var(--highlight-rgb) / 0.06),
+    var(--shadow-lg);
+}
+/* the 1px sheen running along the top edge, brightest in the middle */
+.glass::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--highlight-rgb) / 0.85), transparent);
+  pointer-events: none;
+}
+
+/* Dark mode: darker glass and dimmer highlights. */
+:global(:root[data-theme='dark']) .glass {
+  border-color: rgb(var(--highlight-rgb) / 0.12);
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--highlight-rgb) / 0.1),
+    var(--shadow-lg);
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme])) .glass {
+    border-color: rgb(var(--highlight-rgb) / 0.12);
+    background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(var(--highlight-rgb) / 0.1),
+      var(--shadow-lg);
+  }
+}
+
+/* Glass used on the always-dark lamp stage (both themes): smoky dark glass with cream text. */
+.glassDark {
+  position: relative;
+  border: 1px solid rgb(var(--brand-cream-rgb) / 0.16);
+  border-radius: var(--radius-xl);
+  background: rgb(var(--brand-deep-rgb) / 0.45);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--brand-cream-rgb) / 0.14),
+    0 30px 60px -20px rgb(var(--shade-rgb) / 0.7);
+  color: var(--brand-cream);
+}
+.glassDark::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--lamp-bright-rgb) / 0.7), transparent);
+  pointer-events: none;
+}
+
+/*
+ * Bookmark ribbon: hangs from the top edge of a card, with a V-notched tail (clip-path).
+ * Place it inside a card; it sits near the top-right corner and sways once when the card appears.
+ */
+.ribbon {
+  position: absolute;
+  top: -6px;
+  right: clamp(1.25rem, 6%, 2rem);
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  width: 2.6rem;
+  height: 4.4rem;
+  padding-top: 0.9rem;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--brand-olive) 75%, var(--brand-deep)) 0%,
+    var(--brand-olive) 100%
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  filter: drop-shadow(0 6px 8px rgb(var(--shade-rgb) / 0.25));
+  transform-origin: top center;
+  animation: sway 1.6s var(--ease-out) 400ms both;
+}
+/* the small fold where the ribbon tucks over the card edge */
+.ribbon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: rgb(var(--shade-rgb) / 0.25);
+}
+.ribbon img {
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--brand-cream);
+}
+@keyframes sway {
+  0% {
+    transform: translateY(-100%);
+  }
+  55% {
+    transform: translateY(0) rotate(3deg);
+  }
+  75% {
+    transform: rotate(-1.5deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}

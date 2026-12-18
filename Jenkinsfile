@@ -1,11 +1,11 @@
 // Notes Harbour CI pipeline (ADR-0007). Runs on the Windows agent "windows-pc".
-// Each roadmap step adds its stages (website build, API tests, desktop build and signing...).
+// Each roadmap step adds its stages: website (Step 4, below), API (Step 5), desktop build and signing (Step 6+).
 pipeline {
   agent { label 'windows' }
 
   options {
     timestamps()
-    timeout(time: 30, unit: 'MINUTES')
+    timeout(time: 60, unit: 'MINUTES') // browser tests on real Edge are slow on a busy PC
     buildDiscarder(logRotator(numToKeepStr: '30'))
     disableConcurrentBuilds()
   }
@@ -49,9 +49,59 @@ pipeline {
       }
     }
 
-    stage('Build') {
+    // ---------- Website (Step 4, docs/lld/website-lld.md) ----------
+    stage('Website: typecheck') {
       steps {
-        echo 'Nothing to build yet: the website (Step 4), API (Step 5) and desktop app (Step 6) add their builds here.'
+        bat 'pnpm --filter @notes-harbour/website typecheck'
+      }
+    }
+
+    stage('Website: build') {
+      steps {
+        // Production settings: SITE_URL empty = the domain from site.config; NOINDEX=false = indexable.
+        // The build also runs scripts/check-build.mjs, so a missing page, wrong noindex or CSP gap fails here.
+        withEnv(['SITE_URL=', 'NOINDEX=false']) {
+          bat 'pnpm --filter @notes-harbour/website build'
+        }
+      }
+    }
+
+    stage('Website: browser tests') {
+      steps {
+        // Playwright on the PC's Microsoft Edge (no browser download). CI=1: JUnit report + one retry.
+        withEnv(['CI=1']) {
+          bat 'pnpm --filter @notes-harbour/website e2e'
+        }
+      }
+      post {
+        always {
+          junit testResults: 'apps/website/test-results/junit.xml', allowEmptyResults: true
+          archiveArtifacts artifacts: 'apps/website/test-results/**', allowEmptyArchive: true
+        }
+      }
+    }
+
+    stage('Deploy: staging') {
+      // Only builds of main deploy (this job builds main; GIT_BRANCH is e.g. "origin/main").
+      when { expression { (env.GIT_BRANCH ?: '').endsWith('main') } }
+      steps {
+        // Token and account id come from Jenkins credentials (infra/jenkins/casc.yaml); Jenkins masks them in logs.
+        withCredentials([
+          string(credentialsId: 'cloudflare-api-token', variable: 'CLOUDFLARE_API_TOKEN'),
+          string(credentialsId: 'cloudflare-account-id', variable: 'CLOUDFLARE_ACCOUNT_ID')
+        ]) {
+          script {
+            if (!(env.CLOUDFLARE_API_TOKEN ?: '').trim()) {
+              echo 'Deploy skipped: Cloudflare not configured yet (see docs/runbooks/website-deploy.md).'
+              return
+            }
+            // Staging build: its own URL and hidden from search engines.
+            withEnv(['SITE_URL=https://staging.notes-harbour.pages.dev', 'NOINDEX=true']) {
+              bat 'pnpm --filter @notes-harbour/website build'
+              bat 'pnpm --filter @notes-harbour/website exec wrangler pages deploy build/client --project-name notes-harbour --branch staging --commit-dirty=true'
+            }
+          }
+        }
       }
     }
   }

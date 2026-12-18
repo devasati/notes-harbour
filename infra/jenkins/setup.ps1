@@ -5,6 +5,7 @@
   - Creates secrets\admin-password (random) if it does not exist.
   - Creates .env from .env.example with your repository URL.
   - Checks that secrets\github-token exists (you create it: docs/runbooks/jenkins.md).
+  - Creates empty secrets\cloudflare-api-token and cloudflare-account-id if missing (docs/runbooks/website-deploy.md).
   - Builds and starts the container on http://localhost:8099.
 .PARAMETER RepoUrl
   HTTPS URL of the private GitHub repository, e.g. https://github.com/<user>/notes-harbour.git
@@ -31,6 +32,19 @@ if (-not (Test-Path -LiteralPath $tokenFile)) {
 }
 # Tokens pasted with a trailing newline would break authentication: store the bare value.
 [System.IO.File]::WriteAllText($tokenFile, (Get-Content -LiteralPath $tokenFile -Raw).Trim())
+
+# Cloudflare deploy secrets (docs/runbooks/website-deploy.md). Created empty if missing, so Jenkins starts
+# before you have a token; an empty token makes the pipeline skip the staging deploy.
+foreach ($name in 'cloudflare-api-token', 'cloudflare-account-id') {
+    $file = Join-Path $secrets $name
+    if (-not (Test-Path -LiteralPath $file)) {
+        [System.IO.File]::WriteAllText($file, '')
+        Write-Host "Created empty $file (fill it later to enable the staging deploy)"
+    } else {
+        $raw = Get-Content -LiteralPath $file -Raw
+        [System.IO.File]::WriteAllText($file, $(if ($raw) { $raw.Trim() } else { '' }))
+    }
+}
 
 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot '.env'), "GITHUB_REPO_URL=$RepoUrl`n")
 

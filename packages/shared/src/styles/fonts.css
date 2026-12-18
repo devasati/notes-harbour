@@ -1,0 +1,6 @@
+/* Self-hosted fonts (SIL Open Font License) — no requests to font CDNs (ADR-0011).
+   Inter for all UI and text; Shantell Sans is loaded only by the desktop app's boards. Latin subset only. */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';

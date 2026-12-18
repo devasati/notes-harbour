@@ -1,0 +1,72 @@
+/*
+ * Bento grid:
+ *   phone   → 1 column
+ *   tablet  → 2 columns; the wide tile spans both
+ *   laptop+ → 3 columns; "Rich notes" spans 2 columns, "Whiteboard" spans 2 rows
+ */
+.grid {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 37.5rem) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cell.wide {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .cell.tall {
+    grid-row: span 2;
+  }
+}
+
+/* The Reveal wrapper (.cell) and the card inside both fill the grid cell, so tiles in a row line up. */
+.cell {
+  display: flex;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Illustration area: tinted panel with a fixed height, so skeleton → drawing never moves the text. */
+.art {
+  height: 10.5rem;
+  padding: var(--space-4) var(--space-4) 0;
+  background: var(--color-tint);
+  border-bottom: 1px solid var(--color-border);
+}
+.wide .art {
+  height: 11.5rem;
+}
+@media (min-width: 64rem) {
+  .tall .art {
+    flex: 1;
+    height: auto;
+    min-height: 16rem;
+  }
+}
+
+.body {
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+.tileTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+.tileText {
+  margin: 0;
+  color: var(--color-muted);
+}

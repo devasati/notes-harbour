@@ -1,0 +1,114 @@
+/* Layout of the sign-up card (the smoky-glass look comes from ../glass.module.css → .glassDark). */
+.card {
+  width: 100%;
+  max-width: 27rem;
+  padding: clamp(2.25rem, 1.75rem + 2vw, 2.75rem) clamp(1.5rem, 1.25rem + 2vw, 2.5rem)
+    clamp(1.75rem, 1.25rem + 2vw, 2.25rem);
+}
+
+.title {
+  margin-bottom: var(--space-2);
+  padding-right: 3rem; /* clear of the ribbon */
+  font-size: clamp(1.6rem, 1.4rem + 0.8vw, 2rem);
+  letter-spacing: -0.03em;
+}
+.lead {
+  margin-bottom: var(--space-6);
+  color: var(--color-muted);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+.hint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+/* Inputs on smoky glass: slightly see-through so the warm light shows through. */
+.card input:not([type='checkbox']) {
+  background: rgb(var(--shade-rgb) / 0.25);
+}
+
+/* Agreement checkbox (real input, styled box). */
+.agree {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.agreeInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.agreeBox {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 6px;
+  color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+.agreeInput:checked + .agreeBox {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.agreeInput:focus-visible + .agreeBox {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Warm glow on the button, like light catching brass. */
+.submit {
+  margin-top: var(--space-2);
+  box-shadow: 0 0 0 rgb(var(--lamp-light-rgb) / 0);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-normal) var(--ease-out);
+}
+.submit:hover {
+  box-shadow: 0 0 24px rgb(var(--lamp-light-rgb) / 0.4);
+}
+
+.trial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-accent-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.link {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--lamp-light-rgb) / 0.5);
+  text-underline-offset: 0.2em;
+}
+span.link {
+  cursor: default;
+}
+
+.switch {
+  margin: var(--space-6) 0 0;
+  padding-top: var(--space-6);
+  border-top: 1px solid rgb(var(--brand-cream-rgb) / 0.12);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}

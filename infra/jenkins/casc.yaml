@@ -33,6 +33,17 @@ credentials:
               description: Fine-grained read-only GitHub token for the notes-harbour repo
               username: x-access-token
               password: '${readFile:/run/secrets/github-token}'
+          # Cloudflare Pages staging deploy (docs/runbooks/website-deploy.md). Empty files = deploy skipped.
+          - string:
+              scope: GLOBAL
+              id: cloudflare-api-token
+              description: Cloudflare API token, permission "Cloudflare Pages - Edit" only
+              secret: '${readFile:/run/secrets/cloudflare-api-token}'
+          - string:
+              scope: GLOBAL
+              id: cloudflare-account-id
+              description: Cloudflare account ID (not a secret, kept with the token for convenience)
+              secret: '${readFile:/run/secrets/cloudflare-account-id}'
 
 unclassified:
   location:

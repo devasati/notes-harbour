@@ -1,0 +1,35 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+/*
+ * The badge has the SAME size and padding in both themes — only its background changes — so switching
+ * theme never moves the name next to it. Light: transparent. Dark: sage, so the navy logo stays visible.
+ */
+.badge {
+  display: inline-grid;
+  place-items: center;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  transition: background-color var(--duration-normal) var(--ease-out);
+}
+.name {
+  line-height: 1.2; /* fixed, so the text box is identical in both themes */
+  white-space: nowrap;
+}
+
+:global(:root[data-theme='dark']) .badge {
+  background: var(--color-sage);
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme])) .badge {
+    background: var(--color-sage);
+  }
+}

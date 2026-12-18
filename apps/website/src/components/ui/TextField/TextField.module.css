@@ -1,0 +1,71 @@
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* The wrapper draws the border, so icon + input + trailing button look like one field. */
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem; /* 41px at the site's 15px base: compact but still a comfortable tap target */
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+.control:hover {
+  border-color: var(--color-text);
+}
+/* Focus: a brand-coloured ring around the whole field (clearer than the input's own outline). */
+.control:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--color-text);
+  outline: none; /* the wrapper shows the focus ring instead */
+}
+.input::placeholder {
+  color: var(--color-muted);
+  opacity: 0.75;
+}
+.withIcon .input {
+  padding-left: 2.6rem;
+}
+.withTrailing .input {
+  padding-right: 3rem;
+}
+
+.icon {
+  position: absolute;
+  left: var(--space-4);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+.trailing {
+  position: absolute;
+  right: var(--space-1);
+  display: inline-flex;
+}

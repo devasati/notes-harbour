@@ -1,0 +1,150 @@
+/*
+ * A deep-brown panel in both themes. In dark mode --color-primary is light (sage), so this panel
+ * uses the fixed brand brown via --panel-bg and light text via --panel-text instead of the theme tokens.
+ */
+.panel {
+  --panel-bg: var(--brand-deep); /* brand brown, deepened for cream-text contrast */
+  --panel-text: var(--brand-cream);
+  --panel-muted: var(--brand-cream-muted);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(2.25rem, 1.75rem + 3vw, 4rem) clamp(1.25rem, 1rem + 3vw, 4rem);
+  border-radius: calc(var(--radius-xl) + 8px);
+  background:
+    radial-gradient(50% 70% at 0% 0%, rgb(var(--brand-olive-rgb) / 0.45), transparent 70%),
+    radial-gradient(45% 60% at 100% 100%, rgb(var(--brand-sage-rgb) / 0.25), transparent 70%), var(--panel-bg);
+  color: var(--panel-text);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+/* faint dot grid, like the app's whiteboard */
+.texture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(var(--brand-cream-rgb) / 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(70% 70% at 50% 50%, rgb(var(--shade-rgb)) 40%, transparent 100%);
+}
+
+.badge {
+  margin-bottom: var(--space-6);
+  background: rgb(var(--brand-cream-rgb) / 0.12);
+  border-color: rgb(var(--brand-cream-rgb) / 0.3);
+  color: var(--panel-text);
+}
+.title {
+  max-width: 40rem;
+  margin: 0 auto var(--space-4);
+  font-size: var(--text-section);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.text {
+  max-width: 34rem;
+  margin: 0 auto var(--space-8);
+  color: var(--panel-muted);
+  font-size: var(--text-lg);
+}
+
+/* Inside this panel the light button uses the fixed cream/brown pair in both themes.
+   On narrow phones it may wrap onto two lines instead of being cut off. */
+.panel .cta {
+  max-width: 100%;
+  flex-wrap: wrap;
+  white-space: normal;
+  padding-block: var(--space-2);
+  background: var(--panel-text);
+  color: var(--panel-bg);
+}
+
+/* Platform buttons: side by side, wrapping onto separate lines on phones. */
+.platforms {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.requirements {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid rgb(var(--brand-cream-rgb) / 0.18);
+}
+.reqTitle {
+  margin-bottom: var(--space-4);
+  color: var(--panel-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* One card per OS: side by side from tablet width, stacked on phones. */
+.osGrid {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 44rem;
+  margin-inline: auto;
+  text-align: left;
+}
+@media (min-width: 37.5rem) {
+  .osGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.osCard {
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  border: 1px solid rgb(var(--brand-cream-rgb) / 0.16);
+  border-radius: var(--radius-lg);
+  background: rgb(var(--brand-cream-rgb) / 0.05);
+}
+.osHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid rgb(var(--brand-cream-rgb) / 0.14);
+}
+.osIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: rgb(var(--brand-cream-rgb) / 0.1);
+  color: var(--brand-sage);
+}
+.osName {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+/* Label on the left, value on the right; thin lines between rows. */
+.specs {
+  display: grid;
+  margin: 0;
+}
+.specRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+  border-bottom: 1px dashed rgb(var(--brand-cream-rgb) / 0.12);
+  font-size: var(--text-sm);
+}
+.specRow:last-child {
+  border-bottom: 0;
+}
+.specRow dt {
+  color: var(--panel-muted);
+}
+.specRow dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}

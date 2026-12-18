@@ -1,0 +1,25 @@
+.toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.toggle:hover {
+  border-color: var(--color-border-strong);
+}
+.icon {
+  display: inline-grid;
+  animation: turn var(--duration-slow) var(--ease-out);
+}
+@keyframes turn {
+  from {
+    transform: rotate(-90deg) scale(0.6);
+    opacity: 0;
+  }
+}

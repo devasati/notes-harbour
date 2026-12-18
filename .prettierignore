@@ -5,6 +5,9 @@ build/
 coverage/
 target/
 reports/
+.react-router/
+test-results/
+playwright-report/
 .venv*/
 infra/jenkins/secrets/
 docs/specs/prototype/img/

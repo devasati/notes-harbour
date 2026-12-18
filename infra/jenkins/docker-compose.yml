@@ -14,6 +14,8 @@ services:
     secrets:
       - admin-password
       - github-token
+      - cloudflare-api-token
+      - cloudflare-account-id
     volumes:
       - jenkins_home:/var/jenkins_home
 
@@ -22,6 +24,11 @@ secrets:
     file: ./secrets/admin-password
   github-token:
     file: ./secrets/github-token
+  # Cloudflare Pages deploy (docs/runbooks/website-deploy.md). setup.ps1 creates them empty until you fill them.
+  cloudflare-api-token:
+    file: ./secrets/cloudflare-api-token
+  cloudflare-account-id:
+    file: ./secrets/cloudflare-account-id
 
 volumes:
   jenkins_home:

@@ -46,14 +46,16 @@ Design: ADR-0007. Configuration lives in `infra/jenkins/` (Dockerfile, `plugins.
 
 ## 3. Troubleshooting
 
-| Symptom                                                      | Fix                                                                                                               |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `docker compose` fails / "Docker Desktop is unable to start" | Quit Docker Desktop, run `wsl --shutdown`, start Docker Desktop again; check WSL 2 is installed (`wsl --status`). |
-| Jenkins page doesn't load                                    | `docker compose -f infra/jenkins/docker-compose.yml logs -f`; first start downloads plugins (~1 minute).          |
-| Configuration error on start                                 | The log names the line in `casc.yaml`; also check both secret files exist and aren't empty.                       |
-| Agent shows offline                                          | Run `start-agent.ps1` again; check `java -version` (17+).                                                         |
-| Checkout fails (401/403)                                     | Token expired or lacks _Contents: Read-only_ on `notes-harbour`; replace it (see Rotate).                         |
-| `pnpm` or `python` not found in a build                      | They must be on the PATH of the user running the agent; restart the agent window after installing tools.          |
+| Symptom                                                           | Fix                                                                                                                                                                                                       |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docker compose` fails / "Docker Desktop is unable to start"      | Quit Docker Desktop, run `wsl --shutdown`, start Docker Desktop again; check WSL 2 is installed (`wsl --status`).                                                                                         |
+| Jenkins page doesn't load                                         | `docker compose -f infra/jenkins/docker-compose.yml logs -f`; first start downloads plugins (~1 minute).                                                                                                  |
+| Configuration error on start                                      | The log names the line in `casc.yaml`; also check both secret files exist and aren't empty.                                                                                                               |
+| Agent shows offline                                               | Run `start-agent.ps1` again; check `java -version` (17+).                                                                                                                                                 |
+| Checkout fails (401/403)                                          | Token expired or lacks _Contents: Read-only_ on `notes-harbour`; replace it (see Rotate).                                                                                                                 |
+| `pnpm` or `python` not found in a build                           | They must be on the PATH of the user running the agent; restart the agent window after installing tools.                                                                                                  |
+| `start-agent.ps1`: "connection was closed unexpectedly"           | Jenkins was still starting (it needs ~35 s after `up -d`). Wait a minute and run `start-agent.ps1` again.                                                                                                 |
+| **Security** stage unstable (yellow): "audit could not reach npm" | npm's audit service didn't answer, even with the retries in `.npmrc`. Rerun the build later; Dependabot keeps watching dependencies meanwhile. (Real high/critical vulnerabilities still fail the build.) |
 
 ## 4. Security notes
 

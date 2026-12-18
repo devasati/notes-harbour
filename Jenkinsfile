@@ -43,8 +43,27 @@ pipeline {
     stage('Security') {
       steps {
         bat 'if not exist reports mkdir reports'
-        // Fails on high or critical advisories in JavaScript dependencies.
-        bat 'pnpm audit --audit-level high'
+        script {
+          // pnpm audit exits with an error for two very different reasons:
+          //  - high or critical vulnerabilities in our JavaScript dependencies -> the build FAILS;
+          //  - npm's audit service could not be reached (a network problem, even after the retries in .npmrc)
+          //    -> the build is marked UNSTABLE (yellow) and the remaining stages still run.
+          int status = bat(returnStatus: true, script: 'pnpm audit --audit-level high > reports\\pnpm-audit.txt 2>&1')
+          String output = readFile('reports/pnpm-audit.txt')
+          echo output
+          if (status != 0) {
+            boolean networkProblem = false
+            for (String marker : ['ERR_SOCKET_TIMEOUT', 'FetchError', 'ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN', 'AUDIT_BAD_RESPONSE']) {
+              if (output.contains(marker)) { networkProblem = true }
+            }
+            if (networkProblem) {
+              unstable('Dependency audit could not reach npm; rerun the build later (docs/runbooks/jenkins.md).')
+            } else {
+              error('Dependency audit found high or critical vulnerabilities: see reports/pnpm-audit.txt.')
+            }
+          }
+        }
+        // Full JSON report for the archive (never fails the build).
         bat 'pnpm audit --json > reports\\pnpm-audit.json || exit /b 0'
       }
     }

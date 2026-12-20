@@ -112,3 +112,61 @@ span.link {
   font-size: var(--text-sm);
   text-align: center;
 }
+
+/* "Please accept the Terms…" under the agreement box (same look as the field errors). */
+.agreeError {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  color: var(--color-error);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.agreeError svg {
+  flex-shrink: 0;
+  margin-top: 0.1em;
+}
+.agreeInput[aria-invalid='true'] + .agreeBox {
+  border-color: var(--color-error);
+}
+
+/* "Check your inbox" view: a glowing envelope badge, the message and two buttons. */
+.inbox {
+  display: grid;
+  gap: var(--space-2);
+}
+.inboxIcon {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: var(--space-3);
+  border-radius: 50%;
+  background: rgb(var(--lamp-light-rgb) / 0.18);
+  color: var(--color-primary);
+  box-shadow: 0 0 28px rgb(var(--lamp-light-rgb) / 0.35);
+  animation: inbox-in 500ms var(--ease-out) both;
+}
+@keyframes inbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.inbox .title:focus {
+  outline: none; /* focused only so screen readers announce it; no visible ring needed */
+}
+.inbox .lead {
+  margin-bottom: 0;
+}
+.inboxActions {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+/* The outlined button on smoky glass: cream border and text so it stays visible. */
+.secondary {
+  border-color: rgb(var(--brand-cream-rgb) / 0.35);
+  color: var(--color-text);
+}

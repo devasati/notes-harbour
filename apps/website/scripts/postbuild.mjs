@@ -11,6 +11,8 @@ import { siteUrl } from '../../../packages/shared/src/site.config.ts';
 const OUT = fileURLToPath(new URL('../build/client/', import.meta.url));
 const SITE_URL = siteUrl(process.env.SITE_URL);
 const NOINDEX = process.env.NOINDEX === 'true';
+// The backend API's origin: the only other address the pages may call (same default as vite.config.ts).
+const API_ORIGIN = new URL((process.env.API_URL ?? '').trim() || 'http://localhost:8000').origin;
 // The public site is one page; the sitemap lists only it (the 404 page is never indexed).
 const PAGES = ['/'];
 
@@ -62,7 +64,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${API_ORIGIN}`,
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
@@ -87,5 +89,5 @@ await writeFile(join(OUT, 'robots.txt'), robots);
 await writeFile(join(OUT, '_headers'), headers);
 
 console.log(
-  `postbuild: ${files.length} HTML files, ${hashes.length} inline script hashes, SITE_URL=${SITE_URL}, NOINDEX=${NOINDEX}`,
+  `postbuild: ${files.length} HTML files, ${hashes.length} inline script hashes, SITE_URL=${SITE_URL}, NOINDEX=${NOINDEX}, API=${API_ORIGIN}`,
 );

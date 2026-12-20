@@ -1,0 +1,8 @@
+/*
+ * Show exactly one of the two buttons, decided by <html data-session="in"> (set before the first paint).
+ * These only ever hide; any other rule that hides the button (e.g. the header on phones) still applies.
+ */
+:global(:root[data-session='in']) .whenSignedOut,
+:global(:root:not([data-session='in'])) .whenSignedIn {
+  display: none;
+}

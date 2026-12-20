@@ -24,6 +24,10 @@ const PAGES = [
   { file: 'index.html', mustContain: 'Everything you study, in one place', noindex: NOINDEX },
   { file: 'sign-in/index.html', mustContain: 'Welcome back', noindex: true },
   { file: 'create-account/index.html', mustContain: 'Create your account', noindex: true },
+  { file: 'verify-email/index.html', mustContain: 'Confirming your email', noindex: true },
+  { file: 'forgot-password/index.html', mustContain: 'Forgot your password?', noindex: true },
+  { file: 'reset-password/index.html', mustContain: 'Choose a new password', noindex: true },
+  { file: 'account/index.html', mustContain: 'Loading your account', noindex: true },
   { file: '404.html', mustContain: 'This page doesn', noindex: true },
 ];
 for (const page of PAGES) {

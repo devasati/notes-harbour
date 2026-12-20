@@ -1,0 +1,7 @@
+{% extends "_layout.html" %} {% block body %}
+<p>Hi {{ name }},</p>
+<p>Welcome to {{ product }}! Please confirm that this is your email address.</p>
+{% with href=link, label="Confirm my email" %}{% include "_button.html" %}{% endwith %}
+<p>The link works for {{ valid_hours }} hours and only once.</p>
+<p>If you didn't create an account, you can ignore this email.</p>
+{% endblock %}

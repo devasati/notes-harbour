@@ -15,6 +15,9 @@ export default tseslint.config(
       '**/.react-router/**',
       '**/playwright-report/**',
       '**/test-results/**',
+      // Python virtual environments (their installed packages contain unrelated JavaScript)
+      '**/.venv/**',
+      '**/.venv-*/**',
       'reports/**',
       '.venv*/**',
     ],

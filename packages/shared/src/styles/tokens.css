@@ -26,13 +26,14 @@
   --color-warning: #8a5a00;
   --color-error: #a8322d;
   --color-info: #2f5d8a;
-  --shadow-sm: 0 1px 2px rgb(35 26 20 / 0.12), 0 2px 4px rgb(35 26 20 / 0.08);
-  --shadow-md: 0 12px 32px -8px rgb(35 26 20 / 0.26), 0 3px 8px rgb(35 26 20 / 0.09);
-  --shadow-lg: 0 32px 64px -20px rgb(35 26 20 / 0.42), 0 10px 24px -8px rgb(35 26 20 / 0.16);
-  /* soft background glows (hero, Pro card) — olive, deeper sage-olive and brown, strong enough to read on parchment */
-  --glow-1: rgb(141 144 89 / 0.6);
-  --glow-2: rgb(164 162 108 / 0.7);
-  --glow-3: rgb(101 77 62 / 0.32);
+  /* shadows and glows are built from the named RGB channels below — no raw numbers here */
+  --shadow-sm: 0 1px 2px rgb(var(--shade-warm-rgb) / 0.12), 0 2px 4px rgb(var(--shade-warm-rgb) / 0.08);
+  --shadow-md: 0 12px 32px -8px rgb(var(--shade-warm-rgb) / 0.26), 0 3px 8px rgb(var(--shade-warm-rgb) / 0.09);
+  --shadow-lg: 0 32px 64px -20px rgb(var(--shade-warm-rgb) / 0.42), 0 10px 24px -8px rgb(var(--shade-warm-rgb) / 0.16);
+  /* soft background glows (hero, account pages, Pro card) — olive, sage-olive and brown, strong enough to read on parchment */
+  --glow-1: rgb(var(--brand-olive-rgb) / 0.6);
+  --glow-2: rgb(var(--brand-sage-olive-rgb) / 0.7);
+  --glow-3: rgb(var(--brand-brown-rgb) / 0.32);
 
   /* fixed brand colours — the SAME in light and dark. For brand panels that stay deep brown in both themes
      (sign-in brand panel, download panel). ADR-0004 palette, with the brown deepened for text contrast. */
@@ -47,17 +48,14 @@
   --brand-cream-rgb: 245 238 205;
   --brand-sage-rgb: 197 197 152;
   --brand-olive-rgb: 141 144 89;
+  --brand-brown-rgb: 101 77 62; /* ADR-0004 palette brown #654D3E (glows) */
+  --brand-sage-olive-rgb: 164 162 108; /* mid tone between olive and sage (light-mode glow) */
 
-  /* Neutral helpers (RGB channels): shade = black for shadows, highlight = white for glass sheen/shine. */
+  /* Neutral helpers (RGB channels): shade = black for shadows, shade-warm = warm brown for light-mode shadows,
+     highlight = white for glass sheen/shine. */
   --shade-rgb: 0 0 0;
+  --shade-warm-rgb: 35 26 20;
   --highlight-rgb: 255 255 255;
-
-  /* Greener cousins of the brand olive/sage for background glows (sign-in page). Brand olive itself is too
-     grey: blended into cream it turns khaki-grey and reads as a dirty shadow; these stay visibly green. */
-  --glow-leaf: #84aa52;
-  --glow-moss: #6f9a48;
-  --glow-moss-rgb: 111 154 72;
-  --glow-fern: #9fc06a;
 
   /* Lamp scene (Create account page): the warm night room and the brass reading lamp. Same in both themes. */
   --room-dark: #120d0a; /* room with the lamp off */
@@ -157,12 +155,12 @@
   --color-warning: #e6b95e;
   --color-error: #f08c86;
   --color-info: #8db6e3;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 10px 30px -8px rgb(0 0 0 / 0.55);
-  --shadow-lg: 0 30px 60px -20px rgb(0 0 0 / 0.7);
-  --glow-1: rgb(141 144 89 / 0.22);
-  --glow-2: rgb(101 77 62 / 0.4);
-  --glow-3: rgb(197 197 152 / 0.1);
+  --shadow-sm: 0 1px 2px rgb(var(--shade-rgb) / 0.4);
+  --shadow-md: 0 10px 30px -8px rgb(var(--shade-rgb) / 0.55);
+  --shadow-lg: 0 30px 60px -20px rgb(var(--shade-rgb) / 0.7);
+  --glow-1: rgb(var(--brand-olive-rgb) / 0.22);
+  --glow-2: rgb(var(--brand-brown-rgb) / 0.4);
+  --glow-3: rgb(var(--brand-sage-rgb) / 0.1);
   --draw-ink: #f2ebd3;
   --draw-grey: #a9a39a;
   --draw-violet: #b39dfa;
@@ -197,12 +195,12 @@
     --color-warning: #e6b95e;
     --color-error: #f08c86;
     --color-info: #8db6e3;
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-md: 0 10px 30px -8px rgb(0 0 0 / 0.55);
-    --shadow-lg: 0 30px 60px -20px rgb(0 0 0 / 0.7);
-    --glow-1: rgb(141 144 89 / 0.22);
-    --glow-2: rgb(101 77 62 / 0.4);
-    --glow-3: rgb(197 197 152 / 0.1);
+    --shadow-sm: 0 1px 2px rgb(var(--shade-rgb) / 0.4);
+    --shadow-md: 0 10px 30px -8px rgb(var(--shade-rgb) / 0.55);
+    --shadow-lg: 0 30px 60px -20px rgb(var(--shade-rgb) / 0.7);
+    --glow-1: rgb(var(--brand-olive-rgb) / 0.22);
+    --glow-2: rgb(var(--brand-brown-rgb) / 0.4);
+    --glow-3: rgb(var(--brand-sage-rgb) / 0.1);
     --draw-ink: #f2ebd3;
     --draw-grey: #a9a39a;
     --draw-violet: #b39dfa;

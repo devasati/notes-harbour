@@ -12,7 +12,16 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "test": "pnpm -r --if-present test"
+    "test": "pnpm -r --if-present test",
+    "api:setup": "node scripts/api.mjs setup",
+    "api:dev": "node scripts/api.mjs dev",
+    "api:migrate": "node scripts/api.mjs migrate",
+    "api:test": "node scripts/api.mjs test",
+    "api:check": "node scripts/api.mjs check",
+    "api:openapi": "node scripts/api.mjs openapi",
+    "api:create-admin": "node scripts/api.mjs create-admin",
+    "db:up": "node scripts/api.mjs db-up",
+    "db:down": "node scripts/api.mjs db-down"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

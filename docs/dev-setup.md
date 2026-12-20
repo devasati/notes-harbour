@@ -47,21 +47,38 @@ python -m venv .venv-tools
 
 Design: [website LLD](lld/website-lld.md). Run these in **PowerShell** from the repo root:
 
-| Command                                                                   | What it does                                                                                                     |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `pnpm --filter @notes-harbour/website dev`                                | local preview with live reload at **http://localhost:5180**                                                      |
-| `pnpm --filter @notes-harbour/website typecheck`                          | TypeScript check (also generates route types)                                                                    |
-| `pnpm --filter @notes-harbour/website test`                               | unit tests (Vitest)                                                                                              |
-| `pnpm --filter @notes-harbour/website build`                              | production build → `apps/website/build/client`, then postbuild + **check-build** (fails if not production-ready) |
-| `pnpm --filter @notes-harbour/website e2e`                                | browser + accessibility tests on Edge against the build (run `build` first; port 5181)                           |
-| `pnpm --filter @notes-harbour/website exec playwright test --last-failed` | rerun only the tests that failed last time                                                                       |
-| `pnpm --filter @notes-harbour/website screenshots`                        | light/dark, desktop/phone screenshots → `docs/design/website-screenshots/`                                       |
+| Command                                                                | What it does                                                                                                                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm --filter @notes-harbour/website dev`                             | local preview with live reload at **http://localhost:5180**                                                                                                   |
+| `pnpm --filter @notes-harbour/website typecheck`                       | TypeScript check (also generates route types)                                                                                                                 |
+| `pnpm --filter @notes-harbour/website test`                            | unit tests (Vitest)                                                                                                                                           |
+| `pnpm --filter @notes-harbour/website build`                           | production build → `apps/website/build/client`, then postbuild + **check-build** (fails if not production-ready)                                              |
+| `pnpm --filter @notes-harbour/website e2e`                             | builds the site for the tests, then runs the browser + accessibility tests on Edge (site on 5181, a test API on 8001, emails via Mailpit). Needs `pnpm db:up` |
+| `pnpm --filter @notes-harbour/website e2e -- --no-build --last-failed` | rerun only the tests that failed last time, without rebuilding                                                                                                |
+| `pnpm --filter @notes-harbour/website screenshots`                     | light/dark, desktop/phone screenshots → `docs/design/website-screenshots/`                                                                                    |
 
-Build settings: `SITE_URL` (empty = the domain in `site.config.ts`) and `NOINDEX` (`true` on staging); see `apps/website/.env.example`.
+Build settings: `SITE_URL` (empty = the domain in `site.config.ts`), `NOINDEX` (`true` on staging) and `API_URL` (empty = the local API at http://localhost:8000); see `apps/website/.env.example`.
 
 **Tip:** the browser tests open a real Edge. On a busy PC (many browser tabs, several VS Code windows) Edge can take minutes to start and tests time out. Close heavy apps first, or rerun the failed ones with `--last-failed`.
 
 **UI rule (`CLAUDE.md` §2):** for UI changes the owner reviews the look on localhost **before** tests and builds are run.
+
+## Backend (`services/api`)
+
+Design: [API LLD](lld/api-lld.md). Everything runs on this PC (ADR-0013); the full guide is the [local backend runbook](runbooks/local-backend.md). **Docker Desktop must be running.**
+
+| Command                                       | What it does                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------ |
+| `pnpm api:setup`                              | first time: creates `services\api\.env` (random secret) and installs libraries |
+| `pnpm db:up` / `pnpm db:down`                 | start / stop PostgreSQL (port **5433**) and Mailpit (http://localhost:8025)    |
+| `pnpm api:migrate`                            | bring the database up to date                                                  |
+| `pnpm api:dev`                                | API at **http://localhost:8000** (interactive docs at `/docs`), auto-reload    |
+| `pnpm api:check`                              | Ruff (style) + mypy (types)                                                    |
+| `pnpm api:test`                               | all API tests with coverage (uses the separate `notes_harbour_test` database)  |
+| `pnpm api:openapi`                            | rewrite `docs/api/openapi.json` after changing the API                         |
+| `pnpm api:create-admin -- --email … --name …` | make an admin account                                                          |
+
+Your own PostgreSQL service (port 5432) is never used.
 
 ## What the commit checks do
 

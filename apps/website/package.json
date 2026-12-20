@@ -9,7 +9,7 @@
     "build": "react-router build && node scripts/postbuild.mjs && node scripts/check-build.mjs",
     "typecheck": "react-router typegen && tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test",
+    "e2e": "node e2e/run.mjs",
     "screenshots": "playwright test --config playwright.screenshots.config.ts"
   },
   "dependencies": {

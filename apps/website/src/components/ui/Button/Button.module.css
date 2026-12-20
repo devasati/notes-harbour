@@ -83,3 +83,30 @@
   font-size: var(--text-xs);
   font-weight: 600;
 }
+
+/* Working: a small spinning ring before the label (transform-only animation, cheap). */
+.loading {
+  cursor: progress;
+  opacity: 0.9;
+}
+.loading:hover {
+  transform: none;
+}
+.spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+}

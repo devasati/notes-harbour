@@ -6,10 +6,10 @@
  */
 import { useEffect, useState } from 'react';
 
-import { NAV_ITEMS, SIGN_IN_PATH, frame, sectionHref } from '../../../content/nav';
+import { NAV_ITEMS, frame, sectionHref } from '../../../content/nav';
 import { cx } from '../../../lib/cx';
-import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
+import { AccountLink } from '../AccountLink';
 import styles from './MobileMenu.module.css';
 
 interface MobileMenuProps {
@@ -58,9 +58,7 @@ export function MobileMenu({ active }: MobileMenuProps) {
             </li>
           ))}
         </ul>
-        <Button variant="secondary" href={SIGN_IN_PATH} fullWidth>
-          {frame.signIn}
-        </Button>
+        <AccountLink fullWidth />
       </nav>
     </div>
   );

@@ -1,5 +1,7 @@
 # Runbook: website deploy (Cloudflare Pages)
 
+> **Not in use until launch (ADR-0013, 2026-12-19).** Nothing is hosted before the product is ready. The Jenkins **Deploy: staging** stage skips itself while the Cloudflare token is empty. Follow this runbook only when preparing the launch (Step 12).
+
 - **Design:** ADR-0009 (hosting), [website LLD](../lld/website-lld.md) §12.
 - **What deploys:** Jenkins builds the website on every push to `main`. The **Deploy: staging** stage uploads the static files (`apps/website/build/client`) to **Cloudflare Pages**, project `notes-harbour`, branch `staging`.
 - **Staging address:** **https://staging.notes-harbour.pages.dev**. It's hidden from search engines (`NOINDEX=true`).

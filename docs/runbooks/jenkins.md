@@ -4,14 +4,23 @@ Design: ADR-0007. Configuration lives in `infra/jenkins/` (Dockerfile, `plugins.
 
 **Status (2026-12-14):** running on the owner's PC; agent `windows-pc` connected; build #1 of `notes-harbour` finished with SUCCESS. **Planned improvement:** run the agent as a Windows service so no window has to stay open (to be planned when builds become frequent).
 
-| Item                  | Value                                                                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web UI                | http://localhost:8099 (only reachable from this PC)                                                                                               |
-| Login                 | user `admin`, password in `infra/jenkins/secrets/admin-password`                                                                                  |
-| Agent                 | `windows-pc` (label `windows`), work folder `C:\jenkins-agent`                                                                                    |
-| Pipeline job          | `notes-harbour` → `Jenkinsfile` on `main`, polls GitHub every 5 minutes                                                                           |
-| Secrets (git-ignored) | `infra/jenkins/secrets/admin-password`, `github-token`, `cloudflare-api-token`, `cloudflare-account-id`, and `infra/jenkins/.env`                 |
-| Pipeline stages       | Tools → Install → Quality checks → Tests → Security → **Website: typecheck → Website: build → Website: browser tests → Deploy: staging** (Step 4) |
+| Item                  | Value                                                                                                                                                                                                                       |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web UI                | http://localhost:8099 (only reachable from this PC)                                                                                                                                                                         |
+| Login                 | user `admin`, password in `infra/jenkins/secrets/admin-password`                                                                                                                                                            |
+| Agent                 | `windows-pc` (label `windows`), work folder `C:\jenkins-agent`                                                                                                                                                              |
+| Pipeline job          | `notes-harbour` → `Jenkinsfile` on `main`, polls GitHub every 5 minutes                                                                                                                                                     |
+| Secrets (git-ignored) | `infra/jenkins/secrets/admin-password`, `github-token`, `cloudflare-api-token`, `cloudflare-account-id`, and `infra/jenkins/.env`                                                                                           |
+| Pipeline stages       | Tools → Install → **Services: start** → Quality checks → Tests → Security → **API: checks → API: tests → API: security** (Step 5) → Website: typecheck → Website: build → Website: browser tests → Deploy: staging (Step 4) |
+| Jenkins' own services | PostgreSQL on **5434** and Mailpit on **8026** (SMTP **1026**), compose project `notes-harbour-ci`; removed with their data after every build                                                                               |
+
+**Services and API stages (Step 5):**
+
+- **Services: start** runs `docker compose -p notes-harbour-ci -f infra/dev/docker-compose.yml up -d --wait postgres mailpit`. It's a separate project with other ports, so it never touches your own containers (5433, 8025) or your PostgreSQL service (5432). The pipeline's final step always runs `… down -v`.
+- **API: checks:** uv lock in step, Ruff, mypy, and the website's generated API types in step with `docs/api/openapi.json`.
+- **API: tests:** pytest with coverage (fails under 80 %) against Jenkins' database, with a JUnit report.
+- **API: security:** `pip-audit`. Real findings fail the build; a network problem marks it unstable (yellow).
+- **Website: browser tests** start a test API on port 8001 that uses Jenkins' database and Mailpit.
 
 **Website stages (Step 4):**
 
@@ -56,6 +65,9 @@ Design: ADR-0007. Configuration lives in `infra/jenkins/` (Dockerfile, `plugins.
 | `pnpm` or `python` not found in a build                           | They must be on the PATH of the user running the agent; restart the agent window after installing tools.                                                                                                  |
 | Install fails with `ENOENT` inside `node_modules`                 | The stage repairs itself (deletes `node_modules` and installs again). If it still fails, delete `C:\jenkins-agent\workspace\notes-harbour\node_modules` and rebuild.                                      |
 | `start-agent.ps1`: "connection was closed unexpectedly"           | Jenkins was still starting (it needs ~35 s after `up -d`). Wait a minute and run `start-agent.ps1` again.                                                                                                 |
+| **Services: start** fails: "port is already allocated"            | Something else uses 5434, 8026 or 1026: `Get-NetTCPConnection -LocalPort 5434`. A leftover from a cancelled build: `docker compose -p notes-harbour-ci -f infra/dev/docker-compose.yml down -v`.          |
+| **API: checks** fails at `git diff … schema.d.ts`                 | The API contract changed without regenerating the website types: run `pnpm api:openapi` and commit `docs/api/openapi.json` and `packages/shared/src/api/schema.d.ts`.                                     |
+| **API: tests** stops with "test database isn't reachable"         | Docker Desktop isn't running, or **Services: start** failed; check that stage's log.                                                                                                                      |
 | **Security** stage unstable (yellow): "audit could not reach npm" | npm's audit service didn't answer, even with the retries in `.npmrc`. Rerun the build later; Dependabot keeps watching dependencies meanwhile. (Real high/critical vulnerabilities still fail the build.) |
 
 ## 4. Security notes

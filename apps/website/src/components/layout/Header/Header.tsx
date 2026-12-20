@@ -1,19 +1,20 @@
 /**
  * Header — the sticky, frosted-glass bar at the top of every page.
  *
- * - Desktop/laptop: logo, section links, theme switch and "Sign in" (opens /sign-in).
+ * - Desktop/laptop: logo, section links, theme switch and "Sign in" (opens /sign-in), or "Account" once this
+ *   browser has signed in (see AccountLink: decided before the first paint, so it never flashes).
  * - Phone/tablet: logo, theme switch and a menu button (see MobileMenu).
  * - The link of the section being read is highlighted (useScrollSpy).
  * - Once the page is scrolled, the bar gains a border and shadow so it separates from the content.
  */
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
-import { NAV_ITEMS, SIGN_IN_PATH, SPY_IDS, frame, sectionHref } from '../../../content/nav';
+import { NAV_ITEMS, SPY_IDS, frame, sectionHref } from '../../../content/nav';
 import { useScrollSpy } from '../../../hooks/useScrollSpy';
 import { cx } from '../../../lib/cx';
-import { Button } from '../../ui/Button';
 import { Container } from '../../ui/Container';
 import { ThemeToggle } from '../../ui/ThemeToggle';
+import { AccountLink } from '../AccountLink';
 import { Brand } from '../Brand';
 import { MobileMenu } from '../MobileMenu';
 import styles from './Header.module.css';
@@ -62,9 +63,7 @@ export function Header() {
 
           <div className={styles.actions}>
             <ThemeToggle />
-            <Button variant="secondary" size="sm" href={SIGN_IN_PATH} className={styles.signIn}>
-              {frame.signIn}
-            </Button>
+            <AccountLink size="sm" className={styles.signIn} />
             <MobileMenu active={active} />
           </div>
         </Container>

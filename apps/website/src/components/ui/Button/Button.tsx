@@ -9,6 +9,8 @@
  *
  * `comingSoon` shows a disabled-looking button with a "Coming soon" badge (used until downloads and sign-in exist).
  * `disabled` shows the same inactive button without the badge (when the status is already said nearby).
+ * `loading` is for a real button whose action is running (e.g. "Signing in…"): it shows a small spinner, can't be
+ * pressed again, and tells screen readers it's busy. Pass the "…ing" text as children while loading.
  */
 import type { ReactNode } from 'react';
 
@@ -28,6 +30,8 @@ interface ButtonProps {
   readonly comingSoon?: string;
   /** Inactive button with no badge. */
   readonly disabled?: boolean;
+  /** The button's action is running: spinner, not pressable, aria-busy. */
+  readonly loading?: boolean;
   readonly fullWidth?: boolean;
   readonly className?: string | undefined;
 }
@@ -41,6 +45,7 @@ export function Button({
   onClick,
   comingSoon,
   disabled = false,
+  loading = false,
   fullWidth = false,
   className,
 }: ButtonProps) {
@@ -63,7 +68,14 @@ export function Button({
     );
   }
   return (
-    <button type={type} className={classes} onClick={onClick}>
+    <button
+      type={type}
+      className={cx(classes, loading && styles.loading)}
+      onClick={onClick}
+      disabled={loading}
+      aria-busy={loading || undefined}
+    >
+      {loading && <span className={styles.spinner} aria-hidden="true" />}
       {children}
     </button>
   );

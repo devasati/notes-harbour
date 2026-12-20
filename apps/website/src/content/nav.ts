@@ -26,15 +26,20 @@ export const SPY_IDS: readonly string[] = NAV_ITEMS.map((item) => item.id);
 
 export const sectionHref = (id: string) => `/#${id}`;
 
-/** Account pages. */
+/** Account pages (all hidden from search engines). */
 export const SIGN_IN_PATH = '/sign-in';
 export const CREATE_ACCOUNT_PATH = '/create-account';
+export const ACCOUNT_PATH = '/account';
+export const FORGOT_PASSWORD_PATH = '/forgot-password'; // pragma: allowlist secret
+export const RESET_PASSWORD_PATH = '/reset-password'; // pragma: allowlist secret
+export const VERIFY_EMAIL_PATH = '/verify-email';
 
 export const frame = {
   skipLink: 'Skip to content',
   menuOpen: 'Open menu',
   menuClose: 'Close menu',
   signIn: 'Sign in',
+  account: 'Account',
   comingSoon: 'Coming soon',
   theme: {
     unknown: 'Switch theme', // before the page knows the current theme

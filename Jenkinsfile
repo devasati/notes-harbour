@@ -1,7 +1,21 @@
 // Notes Harbour CI pipeline (ADR-0007). Runs on the Windows agent "windows-pc".
-// Each roadmap step adds its stages: website (Step 4, below), API (Step 5), desktop build and signing (Step 6+).
+// Each roadmap step adds its stages: website (Step 4), API (Step 5), desktop build and signing (Step 6+).
+// Nothing is hosted until launch (ADR-0013): every service a test needs runs in Docker on the PC.
 pipeline {
   agent { label 'windows' }
+
+  environment {
+    // Jenkins' own PostgreSQL + Mailpit, separate from the owner's (docs/runbooks/jenkins.md):
+    // another compose project name and other ports, so builds never touch local data.
+    CI_COMPOSE = 'docker compose -p notes-harbour-ci -f infra/dev/docker-compose.yml'
+    NH_DB_PORT = '5434'
+    NH_MAIL_UI_PORT = '8026'
+    NH_SMTP_PORT = '1026'
+    TEST_DATABASE_URL = 'postgresql+psycopg://notes:notes@127.0.0.1:5434/notes_harbour_test' // local-only password  // pragma: allowlist secret
+    E2E_MAILPIT_URL = 'http://127.0.0.1:8026'
+    E2E_SMTP_PORT = '1026'
+    UV = '..\\..\\.venv-tools\\Scripts\\uv.exe' // from services/api
+  }
 
   options {
     timestamps()
@@ -31,6 +45,13 @@ pipeline {
             bat 'pnpm install --frozen-lockfile'
           }
         }
+      }
+    }
+
+    stage('Services: start') {
+      steps {
+        // PostgreSQL (with the test database) and Mailpit for the API and browser tests. --wait = until healthy.
+        bat "%CI_COMPOSE% up -d --wait postgres mailpit"
       }
     }
 
@@ -77,6 +98,63 @@ pipeline {
       }
     }
 
+    // ---------- API (Step 5, docs/lld/api-lld.md) ----------
+    stage('API: checks') {
+      steps {
+        dir('services/api') {
+          bat '%UV% sync --frozen'
+          bat '%UV% lock --check' // uv.lock matches pyproject.toml
+          bat '%UV% run --frozen ruff check .'
+          bat '%UV% run --frozen ruff format --check .'
+          bat '%UV% run --frozen mypy'
+        }
+        // The website's API types must match the contract (docs/api/openapi.json, checked by an API test).
+        bat 'pnpm --filter @notes-harbour/shared api:types'
+        bat 'git diff --exit-code -- packages/shared/src/api/schema.d.ts'
+      }
+    }
+
+    stage('API: tests') {
+      steps {
+        bat 'if not exist reports mkdir reports'
+        dir('services/api') {
+          // Unit + integration tests against Jenkins' PostgreSQL (TEST_DATABASE_URL); fails under 80% coverage.
+          bat '%UV% run --frozen pytest --cov --cov-report=term --junitxml=..\\..\\reports\\api-junit.xml -o faulthandler_timeout=120'
+        }
+      }
+      post {
+        always {
+          junit testResults: 'reports/api-junit.xml', allowEmptyResults: true
+        }
+      }
+    }
+
+    stage('API: security') {
+      steps {
+        script {
+          // Known vulnerabilities in the API's Python libraries. Like pnpm audit: real findings fail the build,
+          // a network problem marks it UNSTABLE.
+          int status = 0
+          dir('services/api') {
+            status = bat(returnStatus: true, script: '%UV% run --frozen pip-audit --progress-spinner off > ..\\..\\reports\\pip-audit.txt 2>&1')
+          }
+          String output = readFile('reports/pip-audit.txt')
+          echo output
+          if (status != 0) {
+            boolean networkProblem = false
+            for (String marker : ['ConnectionError', 'ReadTimeout', 'Max retries', 'NameResolutionError', 'SSLError']) {
+              if (output.contains(marker)) { networkProblem = true }
+            }
+            if (networkProblem) {
+              unstable('pip-audit could not reach the vulnerability database; rerun the build later.')
+            } else {
+              error('pip-audit found known vulnerabilities: see reports/pip-audit.txt.')
+            }
+          }
+        }
+      }
+    }
+
     // ---------- Website (Step 4, docs/lld/website-lld.md) ----------
     stage('Website: typecheck') {
       steps {
@@ -97,6 +175,8 @@ pipeline {
     stage('Website: browser tests') {
       steps {
         // Playwright on the PC's Microsoft Edge (no browser download). CI=1: JUnit report + one retry.
+        // e2e builds the site for the tests and starts a test API on port 8001 with Jenkins' database and Mailpit
+        // (TEST_DATABASE_URL, E2E_SMTP_PORT, E2E_MAILPIT_URL above).
         withEnv(['CI=1']) {
           bat 'pnpm --filter @notes-harbour/website e2e'
         }
@@ -137,6 +217,8 @@ pipeline {
   post {
     always {
       archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
+      // Remove Jenkins' PostgreSQL + Mailpit and their data (never the owner's: different project name).
+      bat(returnStatus: true, script: "%CI_COMPOSE% down -v")
     }
     // No workspace clean-up on purpose: deleting node_modules on Windows can fail halfway (locked or long-path
     // files) and leave a broken install (build #5). Keeping it is safe — `pnpm install --frozen-lockfile` keeps

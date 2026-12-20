@@ -21,25 +21,25 @@ Built from the brand palette: deep brown `#654D3E`, olive `#8D9059`, sage `#C5C5
 - dark brown text instead of near-black: about 10–13 : 1 contrast, easy to read but not harsh
 - no pure white or pure black anywhere
 
-| Token                                               | Light                                         | Dark                                          | Use                                               |
-| --------------------------------------------------- | --------------------------------------------- | --------------------------------------------- | ------------------------------------------------- |
-| `--color-bg`                                        | `#EAE0C2`                                     | `#1B1612`                                     | page background                                   |
-| `--color-surface`                                   | `#F3EBD3`                                     | `#241D18`                                     | cards, panels                                     |
-| `--color-raised`                                    | `#E0D4AE`                                     | `#2E251F`                                     | chips, hover, inputs on bands                     |
-| `--color-tint`                                      | `#D7D4AC`                                     | `#2A2A1F`                                     | sage-tinted section bands, illustration panels    |
-| `--color-text`                                      | `#2A2019`                                     | `#F5EECD`                                     | body text                                         |
-| `--color-muted`                                     | `#45392E`                                     | `#C9BEA4`                                     | secondary text, captions                          |
-| `--color-primary`                                   | `#4A3729` (deep brown)                        | `#C5C598` (sage)                              | primary buttons, active nav, accents              |
-| `--color-on-primary`                                | `#F3EBD3`                                     | `#1B1612`                                     | text on primary buttons                           |
-| `--color-accent`                                    | `#8D9059` (olive)                             | `#8D9059`                                     | **decorative only**: lines, ticks' circles, glows |
-| `--color-accent-text`                               | `#454A1F`                                     | `#B7BB7E`                                     | olive-family text (eyebrows, links, badges)       |
-| `--color-sage`                                      | `#C5C598`                                     | `#C5C598`                                     | decorative surfaces, logo badge in dark mode      |
-| `--color-border`                                    | `#BDB088`                                     | `#3E342B`                                     | card borders, dividers                            |
-| `--color-border-strong`                             | `#736850`                                     | `#7A6E5E`                                     | input borders, outlines                           |
-| `--color-focus`                                     | `#4A3729`                                     | `#C5C598`                                     | keyboard focus ring (2 px + 2 px offset)          |
-| `--color-success` / `-warning` / `-error` / `-info` | `#2F6B3A` / `#8A5A00` / `#A8322D` / `#2F5D8A` | `#8FC98C` / `#E6B95E` / `#F08C86` / `#8DB6E3` | status text and icons                             |
-| `--shadow-sm` / `-md` / `-lg`                       | brown-tinted                                  | black, deeper                                 | card, hover, hero/panel depth                     |
-| `--glow-1` / `-2` / `-3`                            | olive / sage-olive / brown                    | dimmer                                        | soft background glows (hero, Pro card)            |
+| Token                                               | Light                                         | Dark                                          | Use                                                   |
+| --------------------------------------------------- | --------------------------------------------- | --------------------------------------------- | ----------------------------------------------------- |
+| `--color-bg`                                        | `#EAE0C2`                                     | `#1B1612`                                     | page background                                       |
+| `--color-surface`                                   | `#F3EBD3`                                     | `#241D18`                                     | cards, panels                                         |
+| `--color-raised`                                    | `#E0D4AE`                                     | `#2E251F`                                     | chips, hover, inputs on bands                         |
+| `--color-tint`                                      | `#D7D4AC`                                     | `#2A2A1F`                                     | sage-tinted section bands, illustration panels        |
+| `--color-text`                                      | `#2A2019`                                     | `#F5EECD`                                     | body text                                             |
+| `--color-muted`                                     | `#45392E`                                     | `#C9BEA4`                                     | secondary text, captions                              |
+| `--color-primary`                                   | `#4A3729` (deep brown)                        | `#C5C598` (sage)                              | primary buttons, active nav, accents                  |
+| `--color-on-primary`                                | `#F3EBD3`                                     | `#1B1612`                                     | text on primary buttons                               |
+| `--color-accent`                                    | `#8D9059` (olive)                             | `#8D9059`                                     | **decorative only**: lines, ticks' circles, glows     |
+| `--color-accent-text`                               | `#454A1F`                                     | `#B7BB7E`                                     | olive-family text (eyebrows, links, badges)           |
+| `--color-sage`                                      | `#C5C598`                                     | `#C5C598`                                     | decorative surfaces, logo badge in dark mode          |
+| `--color-border`                                    | `#BDB088`                                     | `#3E342B`                                     | card borders, dividers                                |
+| `--color-border-strong`                             | `#736850`                                     | `#7A6E5E`                                     | input borders, outlines                               |
+| `--color-focus`                                     | `#4A3729`                                     | `#C5C598`                                     | keyboard focus ring (2 px + 2 px offset)              |
+| `--color-success` / `-warning` / `-error` / `-info` | `#2F6B3A` / `#8A5A00` / `#A8322D` / `#2F5D8A` | `#8FC98C` / `#E6B95E` / `#F08C86` / `#8DB6E3` | status text and icons                                 |
+| `--shadow-sm` / `-md` / `-lg`                       | brown-tinted                                  | black, deeper                                 | card, hover, hero/panel depth                         |
+| `--glow-1` / `-2` / `-3`                            | olive / sage-olive / brown                    | dimmer                                        | soft background glows (hero, account pages, Pro card) |
 
 **Contrast (computed, WCAG 2.x, worst case across bg, surface, raised and tint):**
 
@@ -73,19 +73,31 @@ For brand panels that stay deep brown in both themes: the Sign in brand panel an
 | `--brand-cream-muted`           | `#D9CFB3`            | secondary text on panels (8.62 : 1)                                                                      |
 | `--brand-sage`, `--brand-olive` | `#C5C598`, `#8D9059` | ticks, icons, ribbon                                                                                     |
 | `--brand-*-rgb`                 | e.g. `245 238 205`   | the same colours as RGB channels, for see-through versions by name: `rgb(var(--brand-cream-rgb) / 0.12)` |
+| `--brand-brown-rgb`             | `101 77 62`          | ADR-0004 palette brown `#654D3E` as channels (glows)                                                     |
+| `--brand-sage-olive-rgb`        | `164 162 108`        | mid tone between olive and sage (light-mode glow)                                                        |
 
 ### 1.3 Neutral helpers
 
-- `--shade-rgb` (black) for shadows
+- `--shade-rgb` (black) for shadows (dark mode)
+- `--shade-warm-rgb` (`35 26 20`, warm brown) for shadows in light mode
 - `--highlight-rgb` (white) for glass sheen and button shine
 
 Always used with an opacity, e.g. `rgb(var(--shade-rgb) / 0.5)`.
 
-### 1.4 Glow greens (Sign in background and card shadow)
+### 1.4 Glows and shadows
 
-`--glow-leaf #84AA52`, `--glow-moss #6F9A48` (+ `-rgb`), `--glow-fern #9FC06A`.
+The glow and shadow tokens are built **only from the named channels** in §1.2–1.3, so `tokens.css` has one place for each raw colour number.
 
-**Why not brand olive:** olive is very grey. Blended into cream it becomes khaki-grey (measured rgb(168, 166, 124)) and reads as a dirty shadow. These greener versions stay visibly green when blended (measured green 18–25 above red).
+| Token         | Light                                    | Dark                                 | Used by                                         |
+| ------------- | ---------------------------------------- | ------------------------------------ | ----------------------------------------------- |
+| `--glow-1`    | `rgb(var(--brand-olive-rgb) / 0.6)`      | `rgb(var(--brand-olive-rgb) / 0.22)` | hero, account pages (behind the card), Pro card |
+| `--glow-2`    | `rgb(var(--brand-sage-olive-rgb) / 0.7)` | `rgb(var(--brand-brown-rgb) / 0.4)`  | same                                            |
+| `--glow-3`    | `rgb(var(--brand-brown-rgb) / 0.32)`     | `rgb(var(--brand-sage-rgb) / 0.1)`   | same                                            |
+| `--shadow-lg` | `--shade-warm-rgb` at 0.42 + 0.16        | `--shade-rgb` at 0.7                 | account card, large panels                      |
+
+The account pages (Sign in, Forgot / Reset password, Verify email, Account) use the **same three glows as the home page hero** behind the card, and the card uses `--shadow-lg`.
+
+**Rule:** component CSS uses tokens only. Raw colour values (hex or RGB numbers) live only in `tokens.css`.
 
 ### 1.5 Lamp scene (Create account page, the same in both themes)
 

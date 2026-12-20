@@ -1,52 +1,66 @@
 /**
- * SignInForm — the frosted-glass sign-in card: email, password (with show/hide), remember me, Sign in.
+ * SignInForm — the sign-in card: email, password (with show/hide), remember me, Sign in.
  *
- * Look: a solid cream card (dark in dark mode) with a soft deep shadow, an olive bookmark ribbon hanging
- * from the top edge and a short olive accent under the heading.
+ * Look: the shared account card (AuthCard): solid surface, soft shadow, olive bookmark ribbon.
  *
- * DESIGN ONLY (Step 4): nothing is sent or stored. The submit handler only stops the browser's default
- * form submission. Real sign-in is wired to the backend API in Step 5 (auth: JWT + refresh tokens).
- * "Forgot password?" stays inactive until that page exists.
+ * How it works:
+ * 1. Quick checks in the browser (email filled in and shaped like an email, password filled in).
+ * 2. POST /auth/login. "Remember me" keeps the sign-in for 30 days; otherwise it ends with the browser.
+ * 3. On success the API sets the httpOnly cookies; we note "signed in" for the header and open /account.
+ *    A wrong email or password shows one message for both (the API never says which one was wrong).
  */
-import type { FormEvent } from 'react';
+import { useNavigate } from 'react-router';
 
+import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { Checkbox } from '../../../components/ui/Checkbox';
 import { PasswordField } from '../../../components/ui/PasswordField';
 import { TextField } from '../../../components/ui/TextField';
-import { signIn } from '../../../content/auth';
-import { CREATE_ACCOUNT_PATH } from '../../../content/nav';
-// Only the bookmark ribbon is shared from the auth styles; this card is a solid surface (no glass).
-import glass from '../glass.module.css';
+import { formErrors, signIn } from '../../../content/auth';
+import { ACCOUNT_PATH, CREATE_ACCOUNT_PATH, FORGOT_PASSWORD_PATH } from '../../../content/nav';
+import { authApi } from '../../../lib/api/auth';
+import { sessionHint } from '../../../lib/api/session';
+import { AuthCard, authLinkClass } from '../AuthCard/AuthCard';
+import { useApiForm } from '../useApiForm';
+import { emailProblem, onlyProblems, passwordValue, textValue } from '../validate';
 import styles from './SignInForm.module.css';
 
-/** Placeholder until Step 5: prevents the page from reloading and does nothing else. */
-function handleSubmit(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-}
-
-/** A link-styled label for a page that doesn't exist yet; announced as unavailable. */
-function InactiveLink({ children }: { readonly children: string }) {
-  return (
-    <span className={styles.link} role="link" aria-disabled="true">
-      {children}
-    </span>
-  );
-}
-
 export function SignInForm() {
+  const navigate = useNavigate();
+  const form = useApiForm();
+
+  const onSubmit = form.handleSubmit(async (data) => {
+    const email = textValue(data, 'email');
+    const password = passwordValue(data, 'password');
+    const problems = onlyProblems({
+      email: emailProblem(email),
+      // Only "filled in" here, not the new-password rules: an older, shorter password must still work.
+      password: password ? undefined : formErrors.passwordRequired,
+    });
+    if (problems) return problems;
+
+    await authApi.login({ email, password, remember_me: data.get('remember') === 'on' });
+    sessionHint.set();
+    await navigate(ACCOUNT_PATH);
+    return undefined;
+  });
+
   return (
-    <div className={styles.card}>
-      {/* Bookmark ribbon (decorative) */}
-      <span className={glass.ribbon} aria-hidden="true">
-        <img src="/logo-mark.svg" alt="" width={26} height={26} />
-      </span>
-
-      <h1 className={styles.title}>{signIn.title}</h1>
-      <p className={styles.lead}>{signIn.lead}</p>
-
-      {/* noValidate: the browser's own error bubbles are off; our own validation arrives with Step 5. */}
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+    <AuthCard
+      title={signIn.title}
+      lead={signIn.lead}
+      footer={
+        <>
+          {signIn.noAccount}{' '}
+          <a href={CREATE_ACCOUNT_PATH} className={authLinkClass}>
+            {signIn.createAccount}
+          </a>
+        </>
+      }
+    >
+      {/* noValidate: the browser's own error bubbles are off; our messages appear under each field instead. */}
+      <form className={styles.form} onSubmit={onSubmit} noValidate>
+        {form.formError && <Alert tone="error">{form.formError}</Alert>}
         <TextField
           label={signIn.email}
           name="email"
@@ -55,6 +69,7 @@ export function SignInForm() {
           placeholder={signIn.emailPlaceholder}
           icon="mail"
           required
+          error={form.fieldErrors['email']}
         />
         <PasswordField
           label={signIn.password}
@@ -65,23 +80,19 @@ export function SignInForm() {
           showLabel={signIn.showPassword}
           hideLabel={signIn.hidePassword}
           required
+          error={form.fieldErrors['password']}
         />
         {/* "Remember me" on the left, "Forgot password?" on the right, on one line. */}
         <div className={styles.optionsRow}>
           <Checkbox label={signIn.remember} name="remember" />
-          <InactiveLink>{signIn.forgot}</InactiveLink>
+          <a href={FORGOT_PASSWORD_PATH} className={authLinkClass}>
+            {signIn.forgot}
+          </a>
         </div>
-        <Button type="submit" fullWidth className={styles.submit}>
-          {signIn.submit}
+        <Button type="submit" fullWidth className={styles.submit} loading={form.busy}>
+          {form.busy ? signIn.submitting : signIn.submit}
         </Button>
       </form>
-
-      <p className={styles.switch}>
-        {signIn.noAccount}{' '}
-        <a href={CREATE_ACCOUNT_PATH} className={styles.link}>
-          {signIn.createAccount}
-        </a>
-      </p>
-    </div>
+    </AuthCard>
   );
 }

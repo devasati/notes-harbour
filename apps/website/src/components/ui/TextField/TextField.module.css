@@ -69,3 +69,35 @@
   right: var(--space-1);
   display: inline-flex;
 }
+
+/* Invalid field: the border turns the error colour (the message below says what's wrong). */
+.invalid,
+.invalid:hover {
+  border-color: var(--color-error);
+}
+.invalid:focus-within {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error) 25%, transparent);
+}
+
+/* The line under a field: a neutral hint, or an error with a small icon. */
+.hint,
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+.hint {
+  color: var(--color-muted);
+}
+.error {
+  color: var(--color-error);
+  font-weight: 600;
+}
+.error svg {
+  flex-shrink: 0;
+  margin-top: 0.1em;
+}

@@ -1,6 +1,6 @@
 /* phone/tablet: form only, centred · laptop+: brand panel (45%) + form (55%) side by side */
 .layout {
-  /* The glow greens (--glow-leaf/moss/fern) used below come from tokens.css. */
+  /* All colours below are tokens from packages/shared/src/styles/tokens.css (the form area uses --glow-1/2/3). */
   display: grid;
   min-height: calc(100vh - 3.75rem); /* full screen below the header */
   min-height: calc(100dvh - 3.75rem); /* dvh: correct height on phones with collapsing browser bars */
@@ -153,50 +153,17 @@
   background: var(--color-bg);
 }
 
-/* Three blurred brand-colour circles that drift very slowly (transform only = cheap for the GPU). */
-.blobs {
+/* Three soft theme glows (radial gradients) — the same as the home page hero (sections/Hero/Hero.module.css).
+   Colours are the --glow-1/2/3 tokens only, so they follow light/dark and never move. */
+.glows {
   position: absolute;
-  inset: 0;
+  inset: -20% -10% auto;
+  height: 120%;
   z-index: -1;
   pointer-events: none;
-}
-.blobs span {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(40px);
-  animation: drift 18s ease-in-out infinite alternate;
-}
-.blobs span:nth-child(1) {
-  top: 12%;
-  left: 18%;
-  width: 16rem;
-  height: 16rem;
-  background: var(--glow-leaf);
-  opacity: 0.75;
-}
-/* All three blobs are greens (fixed, same in both themes) — no brown or grey-olive, so nothing reads as a black shadow. */
-.blobs span:nth-child(2) {
-  bottom: 10%;
-  right: 14%;
-  width: 18rem;
-  height: 18rem;
-  background: var(--glow-moss);
-  opacity: 0.6;
-  animation-duration: 22s;
-  animation-delay: -6s;
-}
-.blobs span:nth-child(3) {
-  top: 45%;
-  left: 48%;
-  width: 12rem;
-  height: 12rem;
-  background: var(--glow-fern);
-  opacity: 0.7;
-  animation-duration: 15s;
-  animation-delay: -3s;
-}
-@keyframes drift {
-  to {
-    transform: translate(3rem, -2rem) scale(1.1);
-  }
+  background:
+    radial-gradient(40% 45% at 18% 30%, var(--glow-2), transparent 70%),
+    radial-gradient(35% 40% at 85% 20%, var(--glow-1), transparent 70%),
+    radial-gradient(45% 40% at 70% 85%, var(--glow-3), transparent 70%);
+  filter: blur(10px);
 }

@@ -47,12 +47,8 @@ export function AuthLayout({ children }: { readonly children: ReactNode }) {
       </aside>
 
       <div className={styles.formArea}>
-        {/* Soft colour blobs behind the glass card — the frosted glass blurs them. Decorative only. */}
-        <div className={styles.blobs} aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
+        {/* Soft theme glows behind the card — the same as the home page hero. Decorative only. */}
+        <div className={styles.glows} aria-hidden="true" />
         {children}
       </div>
     </div>

@@ -11,6 +11,9 @@ const PAGES = [
   { name: 'home', path: '/' },
   { name: 'sign in', path: '/sign-in' },
   { name: 'create account', path: '/create-account' },
+  { name: 'confirm email', path: '/verify-email' },
+  { name: 'forgot password', path: '/forgot-password' },
+  { name: 'reset password', path: '/reset-password' },
   { name: '404', path: '/no-such-page' },
 ] as const;
 
@@ -48,6 +51,7 @@ test('security headers are served', async ({ request }) => {
   expect(csp).toContain("default-src 'self'");
   expect(csp).toMatch(/script-src 'self'( 'sha256-[^']+')+/);
   expect(csp).toContain("frame-ancestors 'none'");
+  expect(csp).toContain("connect-src 'self' http://127.0.0.1:8001"); // the pages may call the (test) API only
   expect(headers['strict-transport-security']).toContain('max-age=');
   expect(headers['x-content-type-options']).toBe('nosniff');
   expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
@@ -55,7 +59,7 @@ test('security headers are served', async ({ request }) => {
 
 test('no sideways scrolling at any common screen width', async ({ page }, testInfo) => {
   test.skip(isPhone(testInfo), 'runs once (desktop project resizes through all widths)');
-  test.setTimeout(240_000); // 4 pages × 7 widths = 28 checks in one test
+  test.setTimeout(360_000); // 7 pages × 7 widths = 49 checks in one test
   for (const { path } of PAGES) {
     await page.goto(path);
     await waitForHydration(page);

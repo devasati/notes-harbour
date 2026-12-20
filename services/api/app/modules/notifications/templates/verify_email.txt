@@ -1,0 +1,9 @@
+Hi {{ name }},
+
+Welcome to {{ product }}! Please confirm that this is your email address:
+
+{{ link }}
+
+The link works for {{ valid_hours }} hours and only once.
+
+If you didn't create an account, you can ignore this email.

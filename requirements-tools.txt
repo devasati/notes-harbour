@@ -2,3 +2,5 @@
 pre-commit==4.7.0
 ruff==0.17.7
 detect-secrets==1.5.0
+# Python package manager for services/api (ADR-0014); pinned so the PC and Jenkins match.
+uv==0.14.0

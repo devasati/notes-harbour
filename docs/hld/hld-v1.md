@@ -163,6 +163,12 @@ sequenceDiagram
   A-->>W: httpOnly Secure cookies (short access + rotating refresh) + CSRF token
 ```
 
+**Step 5 details (ADR-0014):**
+
+- Users can sign in **before** verifying their email. Verification is required later for the trial, payments and downloads.
+- "Remember me" keeps a session for 30 days; otherwise it lasts until the browser closes, 12 h at most.
+- The full flows are in the [API LLD](../lld/api-lld.md) §5.
+
 ### 6.2 Trial, payment and subscription
 
 ```mermaid
@@ -266,6 +272,8 @@ flowchart LR
 ```
 
 Hosting providers are pending decisions (CLAUDE.md §4.1); this shape stays the same whichever is chosen. Environments: **development** (local Docker Compose), **staging**, **production** — separate databases, keys and Razorpay test/live modes.
+
+> **Until launch (ADR-0013):** only the PC part of this diagram exists. The cloud boxes are created at launch (Step 12). Until then, staging-like testing uses the production build with PostgreSQL and Mailpit in Docker on the PC.
 
 ## 8. Cross-cutting concerns
 

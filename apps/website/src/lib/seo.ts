@@ -31,3 +31,8 @@ export function pageMeta(seo: PageSeo, path: string): MetaDescriptor[] {
   if (NOINDEX) tags.push({ name: 'robots', content: 'noindex, nofollow' });
   return tags;
 }
+
+/** Meta tags for account pages: like pageMeta, but never indexed (they have no value in search results). */
+export function accountPageMeta(seo: PageSeo, path: string): MetaDescriptor[] {
+  return [...pageMeta(seo, path).filter((tag) => tag['name'] !== 'robots'), { name: 'robots', content: 'noindex' }];
+}

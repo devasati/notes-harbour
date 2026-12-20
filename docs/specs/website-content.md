@@ -88,25 +88,68 @@ Header links: Features · Pricing · FAQ · Download, plus the theme switch and 
 
   macOS is a later release; release 1.0 is Windows.
 
-## Sign in (`/sign-in`): design only until Step 5
+## Sign in (`/sign-in`)
 
 - **Brand panel:** the short tagline (with a small ship) · "Your account keeps your subscription, licence and downloads in one place." · ticks: Works offline after activation · Your notes stay on your PC · Notes, boards and PDFs together.
 - **Card:**
   - "Welcome back" · "Sign in to manage your plan, licence and downloads."
   - Email address · Password (show/hide)
-  - Remember me · Forgot password? (inactive)
-  - **Sign in**
+  - Remember me · Forgot password? (opens `/forgot-password`)
+  - **Sign in** (while working: "Signing in…")
+  - A wrong email or password: "The email or password is incorrect." (written in the API, `services/api/app/core/messages.py`) <!-- pragma: allowlist secret -->
   - "New to Notes Harbour? Create an account"
 
-## Create account (`/create-account`): design only until Step 5
+## Create account (`/create-account`)
 
 - **Lamp scene:** "Pull the cord to switch on the light" (lamp button: "Turn the lamp on/off").
 - **Card:**
   - "Create your account" · "Start your study harbour in under a minute."
   - Full name · Email address · Password ("At least 8 characters")
   - "I agree to the Terms and Privacy Policy" (links inactive until the legal pages exist)
-  - **Create account** · "30-day free trial included"
+  - **Create account** (while working: "Creating your account…") · "30-day free trial included"
   - "Already have an account? Sign in"
+- **After sending:** "Check your inbox" · "We've sent an email to {email}. Open the link in it to confirm your address." · "Didn't get it? Check your spam folder, or send it again." · **Continue to sign in** · **Send the email again** ("Sent again. It can take a minute to arrive.").
+  It's the same message whether or not the email already had an account (privacy).
+
+## Form messages (shown in the browser before sending)
+
+"Enter your email address." · "Enter a valid email address." · "Enter your password." · "Use at least 8 characters." · "Enter your name." · "Please accept the Terms and Privacy Policy." · No connection: "We couldn't reach Notes Harbour. Check your connection and try again." · Anything else: "Something went wrong on our side. Please try again."
+
+## Confirm email (`/verify-email`, from the emailed link)
+
+- While checking: "Confirming your email…" (skeleton lines).
+- **Done:** "Email confirmed" · "Thanks! Your email address is confirmed. You're all set." · **Go to your account** (signed in) or **Sign in**.
+- **Expired or used link:** "This link has expired" · "Links work once, for 24 hours. Enter your email and we'll send a new one." · Email address · **Send a new link** → "If {email} still needs confirming, a new link is on its way."
+- **No connection:** "We couldn't confirm your email" · the connection message · **Try again**.
+
+## Forgot password (`/forgot-password`)
+
+- "Forgot your password?" · "Enter your account's email address and we'll send you a link to choose a new password." · Email address · **Send reset link**.
+- **After sending:** "Check your inbox" · "If an account exists for {email}, we've sent a link to reset the password. It works once, for 1 hour." · "Back to sign in".
+
+## Reset password (`/reset-password`, from the emailed link)
+
+- "Choose a new password" · "After this you'll be signed out everywhere, then you can sign in with the new password." · New password ("At least 8 characters") · **Save new password**.
+- **Done:** "Password changed" · "Your new password is saved and you've been signed out everywhere. Sign in with your new password." · **Sign in**.
+- **Expired or used link:** "This link has expired" · "Reset links work once, for 1 hour. Ask for a new one and use it straight away." · **Get a new link**.
+
+## Account (`/account`)
+
+- While loading: "Loading your account…" (skeleton lines).
+- "Hello, {first name}" · "Your Notes Harbour account."
+- Name · Email (badge: **Confirmed** / **Not confirmed yet**) · Member since {date}.
+- Not confirmed: "Please confirm your email: we sent you a link when you signed up." · **Send the link again** → "Sent. Check your inbox (and spam folder)."
+- **Sign out** ("Signing out…").
+- Header: "Account" instead of "Sign in" once signed in.
+
+## Emails (written in the API, `services/api/app/modules/notifications/templates/`)
+
+| Email                  | Subject                                  | Main button / link                   |
+| ---------------------- | ---------------------------------------- | ------------------------------------ |
+| Confirm your email     | Confirm your email for Notes Harbour     | Confirm my email (24 h, once)        |
+| Account already exists | You already have a Notes Harbour account | Sign in · Reset it here              |
+| Reset password         | Reset your Notes Harbour password        | Choose a new password (1 h, once)    |
+| Password changed       | Your Notes Harbour password was changed  | Reset my password (if it wasn't you) |
 
 ## 404
 
@@ -114,9 +157,13 @@ Header links: Features · Pricing · FAQ · Download, plus the theme switch and 
 
 ## SEO
 
-| Page           | Title                                                    | Description                                                                                                                                                                 | Indexed          |
-| -------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Home           | Notes Harbour — notes, whiteboards and PDFs in one place | A private, offline-first workspace for Windows (macOS coming soon): rich notes, an infinite whiteboard, A4 note sheets and PDF annotation. Free plan and 30-day free trial. | yes (production) |
-| Sign in        | Sign in — Notes Harbour                                  | Sign in to your Notes Harbour account.                                                                                                                                      | no               |
-| Create account | Create account — Notes Harbour                           | Create your Notes Harbour account.                                                                                                                                          | no               |
-| 404            | Page not found — Notes Harbour                           | This page doesn't exist.                                                                                                                                                    | no               |
+| Page            | Title                                                    | Description                                                                                                                                                                 | Indexed          |
+| --------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Home            | Notes Harbour — notes, whiteboards and PDFs in one place | A private, offline-first workspace for Windows (macOS coming soon): rich notes, an infinite whiteboard, A4 note sheets and PDF annotation. Free plan and 30-day free trial. | yes (production) |
+| Sign in         | Sign in — Notes Harbour                                  | Sign in to your Notes Harbour account.                                                                                                                                      | no               |
+| Create account  | Create account — Notes Harbour                           | Create your Notes Harbour account.                                                                                                                                          | no               |
+| Confirm email   | Confirm your email — Notes Harbour                       | Confirm your Notes Harbour email address.                                                                                                                                   | no               |
+| Forgot password | Forgot password — Notes Harbour                          | Reset your Notes Harbour password.                                                                                                                                          | no               |
+| Reset password  | Choose a new password — Notes Harbour                    | Choose a new Notes Harbour password.                                                                                                                                        | no               |
+| Account         | Your account — Notes Harbour                             | Your Notes Harbour account.                                                                                                                                                 | no               |
+| 404             | Page not found — Notes Harbour                           | This page doesn't exist.                                                                                                                                                    | no               |

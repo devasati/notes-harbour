@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { SESSION_KEY } from './api/session';
 import { THEME_BOOTSTRAP, THEME_KEY, resolveTheme } from './theme';
 
 describe('resolveTheme', () => {
@@ -22,5 +23,29 @@ describe('THEME_BOOTSTRAP', () => {
 
   it('is valid JavaScript', () => {
     expect(() => new Function(THEME_BOOTSTRAP)).not.toThrow();
+  });
+});
+
+/** Runs the start-up script against a stand-in page and storage; returns what it set on <html>. */
+function runBootstrap(saved: Record<string, string>) {
+  const dataset: Record<string, string> = {};
+  const classes = new Set<string>();
+  const document = { documentElement: { dataset, classList: { add: (name: string) => classes.add(name) } } };
+  const localStorage = { getItem: (key: string) => saved[key] ?? null };
+  new Function('document', 'localStorage', THEME_BOOTSTRAP)(document, localStorage);
+  return { dataset, classes };
+}
+
+describe('THEME_BOOTSTRAP before the first paint', () => {
+  it('applies the saved theme and marks JavaScript as on', () => {
+    const { dataset, classes } = runBootstrap({ [THEME_KEY]: 'dark' });
+    expect(dataset['theme']).toBe('dark');
+    expect(classes.has('js')).toBe(true);
+  });
+
+  it('marks the page signed in only when the hint is set (so the header never flashes "Sign in")', () => {
+    expect(runBootstrap({ [SESSION_KEY]: '1' }).dataset['session']).toBe('in');
+    expect(runBootstrap({}).dataset['session']).toBeUndefined();
+    expect(runBootstrap({ [SESSION_KEY]: 'yes' }).dataset['session']).toBeUndefined();
   });
 });

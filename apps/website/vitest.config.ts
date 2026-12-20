@@ -5,6 +5,7 @@ export default defineConfig({
   define: {
     __SITE_URL__: JSON.stringify('https://staging.example.dev/'),
     __NOINDEX__: JSON.stringify(true),
+    __API_URL__: JSON.stringify('http://api.test'),
   },
   test: {
     include: ['src/**/*.test.ts'],

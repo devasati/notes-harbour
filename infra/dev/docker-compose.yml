@@ -1,0 +1,62 @@
+# Local services for the backend (ADR-0013: nothing is hosted until launch). Runbook: docs/runbooks/local-backend.md
+#
+#   pnpm db:up     start PostgreSQL + Mailpit      pnpm db:down   stop them (data is kept)
+#
+# Ports are bound to 127.0.0.1 only, so nothing is reachable from other computers on your network.
+# PostgreSQL uses host port 5433 because your own PostgreSQL service already uses 5432 (it is never touched).
+name: notes-harbour-dev
+
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      # Local-only credentials for a database that exists only on this PC.
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: notes # pragma: allowlist secret
+      POSTGRES_DB: notes_harbour
+    ports:
+      # NH_DB_PORT lets Jenkins run its own copy on another port (5434) next to yours.
+      - '127.0.0.1:${NH_DB_PORT:-5433}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U notes -d notes_harbour']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  mailpit:
+    # Catches every email the API sends; read them at http://localhost:8025. Nothing leaves the PC.
+    image: axllent/mailpit:v1.35.1
+    ports:
+      # NH_MAIL_UI_PORT / NH_SMTP_PORT let Jenkins run its own copy (8026/1026) next to yours.
+      - '127.0.0.1:${NH_MAIL_UI_PORT:-8025}:8025' # web inbox
+      - '127.0.0.1:${NH_SMTP_PORT:-1025}:1025' # SMTP (the API sends here)
+    restart: unless-stopped
+
+  api:
+    # Optional: the API as a production-style container (`docker compose --profile full up -d --build`).
+    # Day to day, run it with `pnpm api:dev` instead (auto-reload).
+    profiles: ['full']
+    build: ../../services/api
+    # JWT_SECRET and the other values come from services/api/.env (made by `pnpm api:setup`);
+    # the lines below override only what differs inside Docker (service names instead of localhost).
+    env_file:
+      - path: ../../services/api/.env
+        required: false
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+psycopg://notes:notes@postgres:5432/notes_harbour # pragma: allowlist secret
+      WEBSITE_ORIGIN: http://localhost:5180
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+    ports:
+      - '127.0.0.1:8000:8000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -21,21 +21,6 @@ export async function waitForHydration(page: Page): Promise<void> {
 
 export const isPhone = (testInfo: TestInfo) => testInfo.project.name === 'mobile';
 
-/**
- * Records every network request the page makes from now on that could send data
- * (page loads, fetch/XHR calls, or any non-GET request). Used to prove the design-only forms send nothing.
- */
-export function trackDataRequests(page: Page): string[] {
-  const sent: string[] = [];
-  page.on('request', (req) => {
-    const type = req.resourceType();
-    if (req.method() !== 'GET' || type === 'fetch' || type === 'xhr' || type === 'document') {
-      sent.push(`${req.method()} ${req.url()}`);
-    }
-  });
-  return sent;
-}
-
 /** Scrolls through the whole page instantly so every scroll-reveal animation has run, then returns to the top. */
 export async function revealWholePage(page: Page): Promise<void> {
   await page.evaluate(async () => {

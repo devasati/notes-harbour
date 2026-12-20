@@ -7,5 +7,15 @@ import type { Config } from '@react-router/dev/config';
 export default {
   appDirectory: 'src',
   ssr: false,
-  prerender: ['/', '/sign-in', '/create-account', '/404'],
+  // Account pages are pre-rendered too (fast first paint); their live parts load from the API in the browser.
+  prerender: [
+    '/',
+    '/sign-in',
+    '/create-account',
+    '/verify-email',
+    '/forgot-password',
+    '/reset-password',
+    '/account',
+    '/404',
+  ],
 } satisfies Config;

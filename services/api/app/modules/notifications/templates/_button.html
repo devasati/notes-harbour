@@ -1,0 +1,19 @@
+{#- A link that looks like a button, plus the plain address underneath for email apps that block buttons. -#}
+<p style="margin: 24px 0">
+  <a
+    href="{{ href }}"
+    style="
+      display: inline-block;
+      padding: 12px 22px;
+      background: #4a3729;
+      color: #f5eecd;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+    "
+    >{{ label }}</a
+  >
+</p>
+<p style="font-size: 13px; color: #45392e; word-break: break-all">
+  Or copy this address into your browser:<br />{{ href }}
+</p>

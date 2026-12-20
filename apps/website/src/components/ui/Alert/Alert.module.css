@@ -1,0 +1,49 @@
+/* A tinted box with a left accent bar; the tint and bar use the status colour, the text stays readable. */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid transparent;
+  border-left-width: 3px;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  animation: alert-in var(--duration-normal) var(--ease-out) both;
+}
+@keyframes alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.icon {
+  flex-shrink: 0;
+  margin-top: 0.1em;
+}
+
+.error {
+  border-color: color-mix(in srgb, var(--color-error) 35%, transparent);
+  border-left-color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+}
+.error .icon {
+  color: var(--color-error);
+}
+.success {
+  border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+  border-left-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 10%, transparent);
+}
+.success .icon {
+  color: var(--color-success);
+}
+.info {
+  border-color: color-mix(in srgb, var(--color-info) 35%, transparent);
+  border-left-color: var(--color-info);
+  background: color-mix(in srgb, var(--color-info) 10%, transparent);
+}
+.info .icon {
+  color: var(--color-info);
+}
